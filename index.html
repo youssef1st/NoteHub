@@ -1337,6 +1337,9 @@
 
         const speechSynth = window.speechSynthesis;
         let cachedVoices = [];
+        let preferredArabicVoiceUri = "";
+        let preferredVoicePitch = 1.0;
+
         function refreshVoiceList() {
             if (!speechSynth) return;
             cachedVoices = speechSynth.getVoices() || [];
@@ -1346,20 +1349,44 @@
             speechSynth.onvoiceschanged = refreshVoiceList;
         }
 
+        function scoreArabicVoiceQuality(v) {
+            const name = (v.name || "").toLowerCase();
+            const lang = (v.lang || "").toLowerCase();
+            let score = 0;
+
+            if (lang === "ar-eg") score += 45;
+            else if (lang === "ar-sa" || lang === "ar-ae") score += 35;
+            else if (lang.startsWith("ar")) score += 20;
+
+            if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 65;
+            if (name.includes("salma") || name.includes("hoda") || name.includes("tariq") || name.includes("naayf") || name.includes("farid")) score += 45;
+            if (name.includes("google")) score += 35;
+            if (name.includes("microsoft") || name.includes("apple") || name.includes("siri") || name.includes("enhanced")) score += 30;
+            if (name.includes("espeak") || name.includes("compact") || name.includes("robot")) score -= 40;
+
+            return score;
+        }
+
         function pickBestVoice(isArabic) {
             if (!cachedVoices.length) refreshVoiceList();
+
+            if (isArabic && preferredArabicVoiceUri) {
+                const manualVoice = cachedVoices.find(v => v.voiceURI === preferredArabicVoiceUri);
+                if (manualVoice) return manualVoice;
+            }
+
             const langPrefix = isArabic ? "ar" : "en";
             const candidates = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
             if (!candidates.length) return null;
 
             const qualityRank = (v) => {
+                if (isArabic) return scoreArabicVoiceQuality(v);
                 const name = (v.name || "").toLowerCase();
                 let score = 0;
                 if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 50;
                 if (name.includes("google")) score += 40;
                 if (name.includes("microsoft") || name.includes("siri") || name.includes("enhanced")) score += 30;
-                if (isArabic && (v.lang.includes("EG") || v.lang.includes("SA"))) score += 15;
-                if (!isArabic && v.lang.includes("US")) score += 10;
+                if (v.lang.includes("US")) score += 10;
                 return score;
             };
 
@@ -1367,14 +1394,31 @@
             return candidates[0];
         }
 
+        function normalizeArabicForSpeech(text) {
+            return String(text || "")
+                // Remove tashkeel/diacritics that cause robotic syllable reading in some TTS engines
+                .replace(/[\u064B-\u065F\u0670]/g, "")
+                // Replace common shorthand letters used in casual typing with natural spoken words
+                .replace(/\bزي\b/g, "مثل")
+                .replace(/\bاللي\b/g, "التي")
+                .replace(/\s*\/\s*/g, " أو ")
+                .replace(/\s*&\s*/g, " و ")
+                .replace(/\s*=\s*/g, " يساوي ")
+                .replace(/\s*\+\s*/g, " زائد ")
+                .replace(/\s*-\s*/g, " ")
+                .replace(/[*#_`~•→←↑↓]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
         function splitBilingualSegments(text) {
-            const cleaned = text.replace(/[*#_`~•]/g, " ").replace(/\s+/g, " ").trim();
+            const cleaned = normalizeArabicForSpeech(text);
             if (!cleaned) return [];
             const rawSentences = cleaned.split(/(?<=[.!?؟،؛])\s+/).filter(Boolean);
             const segments = [];
 
             for (const sentence of rawSentences) {
-                const parts = sentence.split(/([A-Za-z][A-Za-z0-9\s\-\/\(\)]{4,}[A-Za-z0-9\)])/g).filter(s => s && s.trim());
+                const parts = sentence.split(/([A-Za-z][A-Za-z0-9\s\-\/\(\)]{3,}[A-Za-z0-9\)])/g).filter(s => s && s.trim());
                 for (const part of parts) {
                     const trimmed = part.trim();
                     if (!trimmed) continue;
@@ -1415,8 +1459,8 @@
                 if (bestVoice) utter.voice = bestVoice;
 
                 const baseRate = voiceRateOptions[voiceRateIdx] || 1.12;
-                utter.rate = seg.isArabic ? baseRate : Math.min(1.3, baseRate * 0.96);
-                utter.pitch = 1.02;
+                utter.rate = seg.isArabic ? Math.min(1.22, Math.max(0.92, baseRate * 0.96)) : Math.min(1.25, baseRate * 0.96);
+                utter.pitch = seg.isArabic ? preferredVoicePitch : 1.0;
 
                 utter.onend = () => resolve();
                 utter.onerror = () => resolve();
