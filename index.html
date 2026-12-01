@@ -36,7 +36,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- PDF.js for Textbook & Exam PDF Indexing -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <!-- Crisp Arabic + English Typography: Cairo, Tajawal, Amiri & Caveat -->
+    <!-- Crisp Arabic + English Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Caveat:wght@600;700&family=Inter:wght@500;600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
@@ -101,7 +101,6 @@
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Crisp iPadOS Frosted Glass & Warm Surfaces */
         .frosted-panel {
             background: var(--surface-glass);
             backdrop-filter: blur(22px) saturate(180%);
@@ -127,7 +126,6 @@
             border-color: var(--border-warm);
         }
 
-        /* Dark Mode Adaptive Overrides for Tailwind Utility Classes */
         html.dark-theme .bg-\[\#FCFBF9\],
         html.dark-theme .bg-\[\#FFFDF9\]\/96,
         html.dark-theme .bg-white,
@@ -158,6 +156,7 @@
         }
         html.dark-theme .bg-amber-50,
         html.dark-theme .bg-amber-50\/90,
+        html.dark-theme .bg-amber-50\/70,
         html.dark-theme .bg-amber-50\/40 {
             background-color: rgba(217, 119, 6, 0.14) !important;
         }
@@ -180,7 +179,6 @@
         .top-safe { padding-top: calc(0.55rem + var(--safe-top)); }
         .bottom-safe { padding-bottom: calc(0.55rem + var(--safe-bottom)); }
 
-        /* Voice Equalizer Bars */
         .eq-bar {
             width: 3px;
             height: 6px;
@@ -197,7 +195,6 @@
         .eq-bar:nth-child(4) { animation-delay: 0.15s; }
         @keyframes eqPulse { 0% { height: 5px; } 100% { height: 18px; } }
 
-        /* Navigation Pill Active State */
         .nav-pill {
             transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         }
@@ -220,12 +217,8 @@
 </head>
 <body class="flex flex-col h-full w-full overflow-hidden select-none">
 
-    <!-- =====================================================================
-         1. TOP HEADER BAR (NoteHub Brand + Quick Section Switchers)
-         ===================================================================== -->
+    <!-- 1. TOP HEADER BAR -->
     <header class="app-header-bar top-safe px-3 sm:px-5 pb-2 z-30 flex items-center justify-between gap-2 backdrop-blur-xl border-b shrink-0">
-        
-        <!-- Left: Single Unified Burger Menu Button + Minimalist NoteHub Icon -->
         <div class="flex items-center gap-2.5 min-w-0">
             <button onclick="toggleSidebar()" title="القائمة الرئيسية والمحفوظات والتصميم"
                 class="frosted-panel w-10 h-10 rounded-xl flex items-center justify-center text-[#151413] hover:bg-amber-50/80 transition shrink-0 relative">
@@ -244,7 +237,6 @@
             </div>
         </div>
 
-        <!-- Center: Quick Section Switcher (Desktop/Tablet) -->
         <nav class="hidden md:flex items-center gap-1 frosted-panel p-1 rounded-2xl">
             <button onclick="switchWorkspace('whiteboard')" data-ws="whiteboard"
                 class="nav-pill active px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-stone-700 hover:bg-amber-50/70 flex items-center gap-1.5">
@@ -264,7 +256,6 @@
             </button>
         </nav>
 
-        <!-- Right: Voice Toggle Only (All Design, Icon & API Controls Unified Inside Burger Menu) -->
         <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="toggleVoiceNarration()" title="تشغيل أو كتم صوت الشرح"
                 class="frosted-panel w-9 h-9 rounded-xl flex items-center justify-center text-[#151413] hover:border-amber-500 transition">
@@ -273,9 +264,7 @@
         </div>
     </header>
 
-    <!-- =====================================================================
-         2. UNIFIED BURGER DRAWER (Design, Reset Default, Gemini API, Saved Boards & Messages)
-         ===================================================================== -->
+    <!-- 2. UNIFIED BURGER DRAWER -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-40 bg-stone-900/45 backdrop-blur-xs"></div>
     <aside id="appSidebar" class="fixed top-0 right-0 bottom-0 z-50 w-80 sm:w-96 bg-[#FFFDF9]/96 backdrop-blur-2xl border-l border-[#E7E0D6] shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
         <div class="p-4 border-b border-[#E7E0D6] flex items-center justify-between">
@@ -292,14 +281,12 @@
         </div>
 
         <div class="flex-1 overflow-y-auto clean-scroll p-3.5 space-y-4">
-            <!-- Big Prominent Button: Reset Design & Icon to Default -->
             <button onclick="resetAllDesignToDefault()"
                 class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 active:scale-[0.99] text-white font-black text-sm shadow-lg flex items-center justify-center gap-2.5 transition">
                 <i class="fa-solid fa-rotate-left text-base"></i>
                 <span>استعادة التصميم والأيقونة الافتراضية</span>
             </button>
 
-            <!-- Unified Menu Actions (Appearance Studio + Gemini API Settings) -->
             <div class="grid grid-cols-2 gap-2">
                 <button onclick="openAppearanceModal(); toggleSidebar(false);"
                     class="py-3 px-3 rounded-2xl bg-amber-50/90 hover:bg-amber-100/80 border border-amber-200/80 text-[#151413] text-xs font-extrabold flex flex-col items-center justify-center gap-1.5 transition">
@@ -314,7 +301,6 @@
                 </button>
             </div>
 
-            <!-- Saved Whiteboards -->
             <div class="space-y-2 pt-2 border-t border-stone-200/80">
                 <div class="flex items-center justify-between px-1">
                     <p class="text-xs font-extrabold text-[#151413] flex items-center gap-1.5">
@@ -328,41 +314,26 @@
                 </div>
             </div>
 
-            <!-- Saved Messages & Explanations -->
             <div class="space-y-2 pt-2 border-t border-stone-200/80">
-                <label class="block text-xs font-extrabold text-[#151413]">أيقونة التطبيق (ارفع صورة أو ضع رابط):</label>
-                <div class="flex items-center gap-2">
-                    <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0 transition">
-                        <input type="file" accept="image/*" class="hidden" onchange="handleAppIconUpload(event)">
-                        <i class="fa-solid fa-upload"></i>
-                        <span>رفع أيقونة</span>
-                    </label>
-                    <input id="customAppIconUrlInput" type="url" placeholder="رابط صورة الأيقونة (PNG/JPG/SVG)..."
-                        class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold focus:outline-none">
-                    <button type="button" onclick="applyAppIconUrl()" class="px-3 py-2 rounded-xl bg-[#151413] text-white text-xs font-extrabold shrink-0">حفظ</button>
+                <div class="flex items-center justify-between px-1">
+                    <p class="text-xs font-extrabold text-[#151413] flex items-center gap-1.5">
+                        <i class="fa-solid fa-comments text-amber-600"></i>
+                        <span>المحادثات والشروحات (<span id="savedMessagesCount">0</span>)</span>
+                    </p>
+                    <button onclick="clearSavedMessages()" class="text-[10px] font-bold text-rose-500 hover:underline">مسح</button>
                 </div>
-                <button type="button" onclick="resetDefaultAppIcon()" class="text-[11px] font-bold text-stone-500 hover:underline">استعادة أيقونة NoteHub الأصلية</button>
-            </div>
-
-            <!-- Big Reset Everything to Default Design Button inside Appearance Modal -->
-            <div class="pt-3 border-t border-stone-200/80">
-                <button type="button" onclick="resetAllDesignToDefault()"
-                    class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 active:scale-[0.99] text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-rotate-left text-base"></i>
-                    <span>إرجاع التصميم والخلفية والأيقونة للوضع الافتراضي</span>
-                </button>
+                <div id="savedMessagesList" class="space-y-2">
+                    <p class="text-[11px] text-stone-400 px-2 py-3 bg-stone-50 rounded-xl text-center">أسئلتك وردود الذكاء الاصطناعي تتحفظ هنا تلقائياً</p>
+                </div>
             </div>
         </div>
     </aside>
 
-    <!-- =====================================================================
-         3. MAIN WORKSPACES (Smart Whiteboard, Books & Sources, Exam Forecast)
-         ===================================================================== -->
+    <!-- 3. MAIN WORKSPACES -->
     <main class="flex-1 relative w-full h-full overflow-hidden">
 
         <!-- WORKSPACE 1: SMART WHITEBOARD -->
         <section id="workspace-whiteboard" class="workspace-pane relative w-full h-full flex flex-col">
-            <!-- Top Floating Whiteboard Toolbar -->
             <div class="px-3 sm:px-5 pt-2.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
                 <div class="frosted-panel px-2.5 py-1.5 rounded-2xl flex items-center gap-1.5 pointer-events-auto">
                     <select id="boardFontSelector" onchange="changeBoardFont(this.value)" title="نوع خط السبورة"
@@ -409,11 +380,9 @@
                 </div>
             </div>
 
-            <!-- Interactive Whiteboard Canvas -->
             <div class="relative flex-1 w-full h-full overflow-hidden">
                 <canvas id="boardCanvas" class="w-full h-full block"></canvas>
 
-                <!-- Empty State Prompt -->
                 <div id="boardEmptyOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center pb-28">
                     <div class="frosted-panel px-5 py-4 rounded-3xl max-w-md space-y-1.5">
                         <p class="font-black text-sm sm:text-base text-[#151413]">سبورة NoteHub الذكية جاهزة</p>
@@ -422,7 +391,6 @@
                 </div>
             </div>
 
-            <!-- Live Subtitle & Voice Equalizer Pill -->
             <div class="px-3 sm:px-6 pb-2 z-20 flex justify-center pointer-events-none">
                 <div class="frosted-panel px-4 py-2 rounded-2xl max-w-2xl w-full flex items-center justify-between gap-3 pointer-events-auto">
                     <div id="voiceEqualizer" class="flex items-center gap-0.5 h-5 shrink-0">
@@ -441,14 +409,21 @@
                 </div>
             </div>
 
-            <!-- Bottom Floating Dock (Book Selector + Photo Chip + Input + Language + Voice + Send) -->
             <div class="bottom-safe px-3 sm:px-6 z-20 flex flex-col items-center gap-1.5">
-                <div id="dockActiveBookBar" class="hidden frosted-panel px-3 py-1 rounded-xl flex items-center gap-2 text-xs font-extrabold">
-                    <i class="fa-solid fa-book-open text-amber-600"></i>
-                    <select id="dockBookSelector" onchange="selectActiveBook(this.value)"
-                        class="bg-transparent font-extrabold text-xs text-[#151413] focus:outline-none max-w-[220px] truncate">
-                        <option value="">كل الكتب المرفوعة</option>
-                    </select>
+                <div id="dockActiveBookBar" class="hidden frosted-panel px-3 py-1.5 rounded-2xl flex flex-wrap items-center gap-2 text-xs font-extrabold max-w-3xl w-full sm:w-auto justify-between">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <i class="fa-solid fa-book-open text-amber-600 shrink-0"></i>
+                        <span class="text-[11px] text-stone-500 shrink-0">المصدر:</span>
+                        <select id="dockBookSelector" onchange="selectActiveBook(this.value)"
+                            class="bg-transparent font-extrabold text-xs text-[#151413] focus:outline-none max-w-[200px] truncate">
+                            <option value="">كل الكتب والمصادر</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="askSelectedSourceDirectlyOnBoard()"
+                        class="px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-black flex items-center gap-1 shrink-0 transition">
+                        <i class="fa-solid fa-sparkles text-[10px] text-amber-700"></i>
+                        <span>اسأل المصدر</span>
+                    </button>
                 </div>
 
                 <div id="attachedPhotoChip" class="hidden frosted-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-bold">
@@ -486,7 +461,6 @@
                     </button>
                 </form>
 
-                <!-- Mobile Quick Workspace Bar -->
                 <div class="flex md:hidden items-center justify-center gap-2 w-full pt-0.5">
                     <button type="button" onclick="switchWorkspace('whiteboard')" class="nav-pill active px-3 py-1 rounded-xl text-[11px] font-extrabold">
                         السبورة
@@ -518,7 +492,6 @@
                     </div>
                 </div>
 
-                <!-- Upload Card -->
                 <div class="frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
                     <div class="flex flex-col sm:flex-row gap-2.5">
                         <input id="customSourceNameInput" type="text" placeholder="اسم الكتاب أو المصدر (اختياري)..."
@@ -541,7 +514,6 @@
                     </div>
                 </div>
 
-                <!-- Books List -->
                 <div class="frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="text-sm font-black text-[#151413]">المصادر المحفوظة (<span id="booksListCount">0</span>)</h3>
@@ -550,7 +522,6 @@
                     <div id="booksLibraryList" class="space-y-2"></div>
                 </div>
 
-                <!-- Study Studio from Selected Book -->
                 <div class="frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <h3 class="text-sm font-black text-[#151413]">استوديو مذاكرة الكتاب</h3>
@@ -586,7 +557,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-lg sm:text-xl font-black text-[#151413]">توقع الامتحانات وتوليد ورقة امتحان كاملة</h2>
-                        <p class="text-xs text-stone-500 font-semibold">ارفع امتحاناً قديماً واربطه بكتبك لتوليد ورقة امتحان مدرسية متكاملة قابلة للحفظ كصورة PNG.</p>
+                        <p class="text-xs text-stone-500 font-semibold">ارفع امتحاناً قديماً واربطه بكتبك ليحلل شكل الورقة تلقائياً ويولّد ورقة امتحان مماثلة قابلة للحفظ كصورة PNG.</p>
                     </div>
                     <button onclick="switchWorkspace('whiteboard')" class="px-3.5 py-2 rounded-xl bg-[#151413] text-[#FAF8F5] text-xs font-extrabold">
                         العودة للسبورة
@@ -594,22 +565,16 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                    <!-- Left Controls -->
                     <div class="lg:col-span-5 frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
-                        <input id="examSubjectGrade" type="text" placeholder="المادة (مثال: العلوم)..."
-                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+                        <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70 text-[11px] text-stone-700 font-bold leading-relaxed">
+                            ارفع صورة أو ملف الامتحان القديم؛ الذكاء الاصطناعي هيحلل أصل الورقة وشكلها والأيقونة وتوزيع الاسم والفصل والكود والزمن والدرجة تلقائياً من غير ما تحتاج تكتب اسم مدرسة أو عنوان امتحان.
+                        </div>
 
-                        <select id="examBookSelector" onchange="selectActiveBook(this.value)"
-                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold text-[#151413] focus:outline-none">
-                            <option value="">كل الكتب المرفوعة</option>
-                        </select>
+                        <input id="examSubjectGrade" type="text" placeholder="المادة / الصف (مثال: العلوم - الصف الأول الإعدادي)..."
+                            class="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
 
-                        <input id="examSyllabusStrategy" type="text" placeholder="الدروس أو الوحدات (اختياري)..."
-                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
-
-                        <p class="text-[11px] text-stone-500 font-semibold leading-relaxed px-1">
-                            ارفع صورة أو PDF لامتحان قديم، والذكاء الاصطناعي هيحلل شكل الورقة بنفسه: الشعار، العنوان، مكان الاسم والفصل والكود، الزمن والدرجة، وشكل الأسئلة.
-                        </p>
+                        <input id="examSyllabusStrategy" type="text" placeholder="الدروس أو الوحدات المقررة المطلوب توقعها (اختياري)..."
+                            class="w-full px-3 py-2.5 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
 
                         <div class="flex items-center justify-between gap-2">
                             <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer flex items-center gap-1.5">
@@ -624,22 +589,21 @@
                             <span id="pastExamFilesLabel"></span>
                         </div>
 
-                        <textarea id="pastExamQuestionsText" rows="3" placeholder="الصق أسئلة أو ملاحظات من امتحان سابق (أكتوبر / نوفمبر)..."
+                        <textarea id="pastExamQuestionsText" rows="3" placeholder="أو الصق نصاً من الامتحان القديم (اختياري)..."
                             class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold focus:outline-none"></textarea>
 
                         <button id="runPredictionBtn" type="button" onclick="runExamPrediction()"
                             class="w-full py-3 px-4 rounded-2xl bg-[#151413] hover:bg-stone-800 text-[#FAF8F5] text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition">
                             <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
-                            <span>توليد ورقة الامتحان المدرسية كاملة</span>
+                            <span>تحليل الورقة وتوليد امتحان متوقع مماثل</span>
                         </button>
 
                         <div class="p-3 rounded-2xl bg-white/80 border border-stone-200/80 space-y-1">
-                            <p class="text-[11px] font-black text-amber-800">نموذج الإجابة والاستراتيجية:</p>
-                            <pre id="examForecastOutput" class="text-xs text-stone-700 whitespace-pre-wrap font-cairo leading-relaxed">اضغط على زر التوليد لعرض الورقة ونموذج الإجابة هنا.</pre>
+                            <p class="text-[11px] font-black text-amber-800">تحليل أصل الورقة ونموذج الإجابة:</p>
+                            <pre id="examForecastOutput" class="text-xs text-stone-700 whitespace-pre-wrap font-cairo leading-relaxed">ارفع الامتحان القديم أو اكتب المادة ثم اضغط على التوليد ليحلل شكل الورقة ويخرج امتحاناً مشابهاً.</pre>
                         </div>
                     </div>
 
-                    <!-- Right Full Exam Sheet Canvas -->
                     <div class="lg:col-span-7 frosted-panel rounded-3xl p-4 sm:p-5 space-y-3 flex flex-col">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-black text-[#151413]">معاينة ورقة الامتحان المدرسية</span>
@@ -658,9 +622,7 @@
         </section>
     </main>
 
-    <!-- =====================================================================
-         4. MODALS (Gemini API Key, Appearance Studio, Save Image Modal)
-         ===================================================================== -->
+    <!-- 4. MODALS -->
     <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="frosted-panel rounded-3xl max-w-md w-full p-5 space-y-4">
             <div class="flex items-center justify-between">
@@ -670,13 +632,13 @@
                 </button>
             </div>
             <p class="text-xs text-stone-500 font-semibold leading-relaxed">
-                التطبيق يعمل تلقائياً بالمفتاح المدمج، ويمكنك إدخال مفتاح Gemini API خاص بك لتخزينه محلياً في متصفحك.
+                أدخل مفتاح Gemini API الخاص بك ليتم حفظه محلياً في متصفحك فقط، ولن يتم تضمين أي مفتاح مكشوف داخل الكود المنشور.
             </p>
             <input id="geminiApiKeyInput" type="password" placeholder="أدخل مفتاح Gemini API هنا..."
                 class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
-            <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold">
-                    استعادة المدمج
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-rose-50 text-stone-700 hover:text-rose-700 text-xs font-extrabold transition">
+                    مسح المفتاح وإعادة التحميل
                 </button>
                 <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-[#151413] text-[#FAF8F5] text-xs font-black">
                     حفظ المفتاح
@@ -694,7 +656,6 @@
                 </button>
             </div>
 
-            <!-- Theme Mode -->
             <div class="space-y-2">
                 <p class="text-xs font-extrabold text-[#151413]">وضع الإضاءة:</p>
                 <div class="grid grid-cols-3 gap-2">
@@ -707,7 +668,6 @@
                 </div>
             </div>
 
-            <!-- Accent Color -->
             <div class="space-y-2">
                 <p class="text-xs font-extrabold text-[#151413]">اللون المميز:</p>
                 <div class="flex items-center gap-2">
@@ -719,7 +679,6 @@
                 </div>
             </div>
 
-            <!-- Wallpaper Presets & Custom Wallpaper -->
             <div class="space-y-2">
                 <p class="text-xs font-extrabold text-[#151413]">خلفية السبورة:</p>
                 <div class="grid grid-cols-4 gap-2">
@@ -742,7 +701,6 @@
                 </div>
             </div>
 
-            <!-- Custom App Icon -->
             <div class="space-y-2">
                 <label class="block text-xs font-extrabold text-[#151413]">أيقونة التطبيق (ارفع صورة أو ضع رابط):</label>
                 <div class="flex items-center gap-2">
@@ -758,7 +716,6 @@
                 <button type="button" onclick="resetDefaultAppIcon()" class="text-[11px] font-bold text-stone-500 hover:underline">استعادة أيقونة NoteHub الأصلية</button>
             </div>
 
-            <!-- Big Reset Everything to Default Design Button inside Appearance Modal -->
             <div class="pt-3 border-t border-stone-200/80">
                 <button type="button" onclick="resetAllDesignToDefault()"
                     class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 active:scale-[0.99] text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
@@ -790,17 +747,14 @@
         </div>
     </div>
 
-    <!-- Floating Toast -->
     <div id="toastBar" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#151413]/95 text-[#FAF8F5] px-4 py-2 rounded-2xl text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
         <i id="toastBarIcon" class="fa-solid fa-pen-nib text-amber-400"></i>
         <span id="toastBarMsg">NoteHub</span>
     </div>
 
     <script>
-        /* =====================================================================
-           1. BRAND ASSETS, EMBEDDED GEMINI API & PERSISTENT INDEXEDDB STORAGE
-           ===================================================================== */
-        const EMBEDDED_API_KEY = "AQ.Ab8RN6Jj29Uk6Gu2B6vvcfoK5Q51VRE554NCZRHtCNU8gTMVBQ";
+        // No hardcoded API key in client source code; keys are supplied by the user and stored locally in the browser.
+        const EMBEDDED_API_KEY = "";
         const GEMINI_MODELS_CHAIN = [
             "gemini-3.8-flash",
             "gemini-3.0-flash",
@@ -819,15 +773,9 @@
                 const req = indexedDB.open(DB_NAME, DB_VERSION);
                 req.onupgradeneeded = (e) => {
                     const db = e.target.result;
-                    if (!db.objectStoreNames.contains("books")) {
-                        db.createObjectStore("books", { keyPath: "id" });
-                    }
-                    if (!db.objectStoreNames.contains("boards")) {
-                        db.createObjectStore("boards", { keyPath: "id" });
-                    }
-                    if (!db.objectStoreNames.contains("messages")) {
-                        db.createObjectStore("messages", { keyPath: "id" });
-                    }
+                    if (!db.objectStoreNames.contains("books")) db.createObjectStore("books", { keyPath: "id" });
+                    if (!db.objectStoreNames.contains("boards")) db.createObjectStore("boards", { keyPath: "id" });
+                    if (!db.objectStoreNames.contains("messages")) db.createObjectStore("messages", { keyPath: "id" });
                 };
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => reject(req.error);
@@ -843,7 +791,7 @@
                     tx.oncomplete = () => resolve(true);
                     tx.onerror = () => reject(tx.error);
                 });
-            } catch (e) { console.warn("DB Save skipped:", e); }
+            } catch (e) {}
         }
 
         async function dbDeleteItem(storeName, id) {
@@ -905,7 +853,7 @@
             const dot = document.getElementById("apiStatusDot");
             if (!dot) return;
             const key = getActiveApiKey();
-            dot.className = `w-2 h-2 rounded-full absolute top-1.5 right-1.5 ${key ? "bg-emerald-500" : "bg-rose-500"}`;
+            dot.className = `w-2 h-2 rounded-full absolute top-2 right-2 ${key ? "bg-emerald-500" : "bg-amber-500"}`;
         }
 
         function openApiKeyModal() {
@@ -923,26 +871,34 @@
 
         function saveGeminiApiKey() {
             const val = document.getElementById("geminiApiKeyInput").value.trim();
+            if (!val) {
+                notifyToast("أدخل مفتاح Gemini API أولاً أو اضغط مسح المفتاح", "fa-triangle-exclamation");
+                return;
+            }
             try {
-                if (val) localStorage.setItem(STORAGE_KEY_API, val);
-                else localStorage.removeItem(STORAGE_KEY_API);
+                localStorage.setItem(STORAGE_KEY_API, val);
             } catch (e) {}
             updateApiStatusBadge();
             closeApiKeyModal();
-            notifyToast(val ? "تم حفظ المفتاح المخصص" : "تم تفعيل المفتاح المدمج", "fa-check");
+            notifyToast("تم حفظ المفتاح محلياً بنجاح", "fa-check");
         }
 
         function clearGeminiApiKey() {
-            document.getElementById("geminiApiKeyInput").value = "";
-            try { localStorage.removeItem(STORAGE_KEY_API); } catch (e) {}
+            const inp = document.getElementById("geminiApiKeyInput");
+            if (inp) inp.value = "";
+            try {
+                localStorage.removeItem(STORAGE_KEY_API);
+            } catch (e) {}
             updateApiStatusBadge();
             closeApiKeyModal();
-            notifyToast("تمت استعادة المفتاح المدمج", "fa-check");
+            notifyToast("تم مسح المفتاح المخصص وجاري إعادة التحميل...", "fa-rotate-left");
+            setTimeout(() => {
+                try { location.reload(); } catch (_) {}
+            }, 250);
         }
 
         updateApiStatusBadge();
 
-        // Single Unified Language Cycle in Bottom Dock
         const LANG_MODES = [
             {
                 id: "mix",
@@ -966,9 +922,8 @@
 
         let langIdx = 0;
         let voiceEnabled = true;
-        let voiceRateOptions = [1.0, 1.12, 1.25];
-        let voiceRateIdx = 1; // Smooth natural 1.12x default
-        let isDrawingLesson = false;
+        const voiceRateOptions = [1.0, 1.12, 1.25];
+        let voiceRateIdx = 1;
         let skipAnimationRequested = false;
         let activeLesson = null;
         let renderedStepsCount = 0;
@@ -978,43 +933,34 @@
         let attachedPhotoBase64 = null;
         let attachedPhotoMime = null;
 
-        let booksLibrary = []; // { id, title, pages, text, pdfBuffer, pageImages, isScanned }
+        let booksLibrary = [];
         let selectedBookId = "";
         let boardFontFamily = "'Cairo', 'Inter', sans-serif";
-        let activeElementProgress = 1; // 0..1 stroke/typewriter reveal for current step
-        let savedBoards = [];  // { id, title, date, previewImg, lesson }
-        let savedMessages = []; // { id, question, answer, sourceTitle, date }
+        let activeElementProgress = 1;
+        let savedBoards = [];
+        let savedMessages = [];
         let appearanceState = {
-            themeMode: "system", // "light" | "dark" | "system"
+            themeMode: "system",
             accentColor: "#D97706",
-            wallpaperPreset: "dots", // "dots" | "grid" | "lined" | "chalk"
-            wallpaperImage: "", // DataURL or URL
-            customIcon: "" // DataURL or URL
+            wallpaperPreset: "dots",
+            wallpaperImage: "",
+            customIcon: ""
         };
         let loadedWallpaperImgObj = null;
-        let lastExamForecastText = "";
-        let lastExamQuestionsList = [];
         let structuredExamPaper = null;
-        let pastExamAttachments = []; // { mimeType, data, name }
+        let pastExamAttachments = [];
         let saveModalTargetKind = "whiteboard";
 
-        /* =====================================================================
-           APPEARANCE, THEME, WALLPAPER & CUSTOM ICON ENGINE
-           ===================================================================== */
         function loadAppearancePreferences() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY_APPEARANCE);
-                if (raw) {
-                    appearanceState = { ...appearanceState, ...JSON.parse(raw) };
-                }
+                if (raw) appearanceState = { ...appearanceState, ...JSON.parse(raw) };
             } catch (_) {}
             applyAppearancePreferences(false);
         }
 
         function saveAppearancePreferences() {
-            try {
-                localStorage.setItem(STORAGE_KEY_APPEARANCE, JSON.stringify(appearanceState));
-            } catch (_) {}
+            try { localStorage.setItem(STORAGE_KEY_APPEARANCE, JSON.stringify(appearanceState)); } catch (_) {}
         }
 
         function isDarkEffective() {
@@ -1028,25 +974,14 @@
             document.documentElement.classList.toggle("dark-theme", dark);
             document.documentElement.style.setProperty("--amber-warm", appearanceState.accentColor || "#D97706");
 
-            // Update quick theme icon
-            const qIcon = document.getElementById("quickThemeIcon");
-            if (qIcon) {
-                if (appearanceState.themeMode === "dark") qIcon.className = "fa-solid fa-moon text-xs sm:text-sm text-indigo-400";
-                else if (appearanceState.themeMode === "light") qIcon.className = "fa-solid fa-sun text-xs sm:text-sm text-amber-500";
-                else qIcon.className = "fa-solid fa-circle-half-stroke text-xs sm:text-sm text-emerald-500";
-            }
-
-            // Highlight active theme button inside modal
             document.querySelectorAll(".theme-opt-btn").forEach(btn => {
                 const active = btn.dataset.themeOpt === appearanceState.themeMode;
                 btn.classList.toggle("border-amber-500", active);
                 btn.classList.toggle("bg-amber-50", active);
             });
 
-            // Apply custom or default App Icon
             renderAppLogoSlots();
 
-            // Load wallpaper image if set
             if (appearanceState.wallpaperImage) {
                 const img = new Image();
                 img.crossOrigin = "anonymous";
@@ -1054,9 +989,7 @@
                     loadedWallpaperImgObj = img;
                     if (redraw) redrawBoardScene();
                 };
-                img.onerror = () => {
-                    loadedWallpaperImgObj = null;
-                };
+                img.onerror = () => { loadedWallpaperImgObj = null; };
                 img.src = appearanceState.wallpaperImage;
             } else {
                 loadedWallpaperImgObj = null;
@@ -1129,12 +1062,6 @@
             applyAppearancePreferences(true);
             const names = { light: "الوضع النهاري", dark: "الوضع الليلي", system: "تلقائي حسب الجهاز" };
             notifyToast(`المظهر: ${names[mode]}`, "fa-circle-half-stroke");
-        }
-
-        function cycleThemeMode() {
-            const order = ["system", "light", "dark"];
-            const next = order[(order.indexOf(appearanceState.themeMode) + 1) % order.length];
-            setThemeMode(next);
         }
 
         function setAccentColor(hex) {
@@ -1273,15 +1200,31 @@
             selectedBookId = String(bookId || "");
             const dockSel = document.getElementById("dockBookSelector");
             const studioSel = document.getElementById("studioBookSelector");
-            const examSel = document.getElementById("examBookSelector");
             if (dockSel) dockSel.value = selectedBookId;
             if (studioSel) studioSel.value = selectedBookId;
-            if (examSel) examSel.value = selectedBookId;
 
             const chosen = booksLibrary.find(b => String(b.id) === selectedBookId);
             if (chosen) {
-                notifyToast(`الكتاب النشط: ${chosen.title}`, "fa-book-open");
+                notifyToast(`المصدر النشط: ${chosen.title}`, "fa-book-open");
+            } else if (booksLibrary.length > 0) {
+                notifyToast(`تم اختيار جميع الكتب والمصادر (${booksLibrary.length})`, "fa-book");
             }
+        }
+
+        function askSelectedSourceDirectlyOnBoard() {
+            if (!booksLibrary.length) {
+                return notifyToast("ارفع كتاباً أو مصدراً أولاً من قسم الكتب والمصادر", "fa-book-open");
+            }
+            const inp = document.getElementById("boardQueryInput");
+            const typed = inp?.value.trim();
+            const chosen = booksLibrary.find(b => String(b.id) === String(selectedBookId));
+            const sourceLabel = chosen ? `"${chosen.title}"` : "الكتب والمصادر المختارة";
+            if (inp) inp.value = "";
+            runSmartWhiteboardLesson(
+                typed
+                    ? `من واقع المصدر ${sourceLabel}: ${typed}`
+                    : `اشرح لي أهم المفاهيم والخطوات من المصدر ${sourceLabel} على السبورة خطوة بخطوة`
+            );
         }
 
         function switchWorkspace(wsName) {
@@ -1334,9 +1277,6 @@
             }, 2600);
         }
 
-        /* =====================================================================
-           2. MARKER SOUND & SPEECH SYNTHESIS / RECOGNITION
-           ===================================================================== */
         let sfxCtx = null;
         function playMarkerTick() {
             try {
@@ -1367,19 +1307,13 @@
             speechRecognizer.interimResults = true;
             speechRecognizer.continuous = false;
 
-            speechRecognizer.onstart = () => {
-                notifyToast("اتكلم دلوقتي...", "fa-microphone");
-            };
-
+            speechRecognizer.onstart = () => notifyToast("اتكلم دلوقتي...", "fa-microphone");
             speechRecognizer.onresult = (e) => {
                 let transcript = "";
-                for (let i = e.resultIndex; i < e.results.length; i++) {
-                    transcript += e.results[i][0].transcript;
-                }
+                for (let i = e.resultIndex; i < e.results.length; i++) transcript += e.results[i][0].transcript;
                 const inp = document.getElementById(dictationTargetId);
                 if (inp) inp.value = transcript;
             };
-
             speechRecognizer.onend = () => {
                 if (autoSubmitAfterVoice) {
                     const inp = document.getElementById(dictationTargetId);
@@ -1393,9 +1327,7 @@
         }
 
         function startVoiceDictation(inputId, autoSubmit = false) {
-            if (!speechRecognizer) {
-                return notifyToast("اكتب سؤالك هنا", "fa-keyboard");
-            }
+            if (!speechRecognizer) return notifyToast("اكتب سؤالك هنا", "fa-keyboard");
             stopSpeech();
             dictationTargetId = inputId;
             autoSubmitAfterVoice = autoSubmit;
@@ -1420,7 +1352,6 @@
             const candidates = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
             if (!candidates.length) return null;
 
-            // Prioritize natural/neural/Google/Microsoft voices over robotic fallback voices
             const qualityRank = (v) => {
                 const name = (v.name || "").toLowerCase();
                 let score = 0;
@@ -1437,27 +1368,19 @@
         }
 
         function splitBilingualSegments(text) {
-            // Clean markdown & split by sentence boundaries, keeping Arabic and English phrases fluid
-            const cleaned = text
-                .replace(/[*#_`~•]/g, " ")
-                .replace(/\s+/g, " ")
-                .trim();
+            const cleaned = text.replace(/[*#_`~•]/g, " ").replace(/\s+/g, " ").trim();
             if (!cleaned) return [];
-
-            // Split on natural punctuation pauses only (not every single word)
             const rawSentences = cleaned.split(/(?<=[.!?؟،؛])\s+/).filter(Boolean);
             const segments = [];
 
             for (const sentence of rawSentences) {
-                // Split long bilingual switches cleanly only when a full English phrase of 2+ words appears inside Arabic
                 const parts = sentence.split(/([A-Za-z][A-Za-z0-9\s\-\/\(\)]{4,}[A-Za-z0-9\)])/g).filter(s => s && s.trim());
                 for (const part of parts) {
                     const trimmed = part.trim();
                     if (!trimmed) continue;
                     const arChars = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
                     const enChars = (trimmed.match(/[A-Za-z]/g) || []).length;
-                    const isArabic = arChars >= enChars;
-                    segments.push({ text: trimmed, isArabic });
+                    segments.push({ text: trimmed, isArabic: arChars >= enChars });
                 }
             }
             return segments;
@@ -1485,9 +1408,7 @@
 
         function speakSingleUtterance(seg, runId) {
             return new Promise((resolve) => {
-                if (!voiceEnabled || !speechSynth || runId !== currentSpeechRunId) {
-                    return resolve();
-                }
+                if (!voiceEnabled || !speechSynth || runId !== currentSpeechRunId) return resolve();
                 const utter = new SpeechSynthesisUtterance(seg.text);
                 utter.lang = seg.isArabic ? "ar-EG" : "en-US";
                 const bestVoice = pickBestVoice(seg.isArabic);
@@ -1508,7 +1429,6 @@
                 await new Promise(r => setTimeout(r, 220));
                 return;
             }
-
             if (interruptCurrent) {
                 currentSpeechRunId++;
                 speechSynth.cancel();
@@ -1531,26 +1451,34 @@
             }
         }
 
-        /* =====================================================================
-           3. REAL GEMINI REST API CLIENT (Ultra-Fast Flash + Zero Thinking Lag)
-           ===================================================================== */
         function extractReadableApiError(rawBody, status) {
+            let detail = "";
             try {
                 const parsed = JSON.parse(rawBody);
-                const apiMsg = parsed?.error?.message;
-                if (apiMsg) return `تعذر الاتصال بـ Gemini (${status}): ${apiMsg}`;
+                detail = parsed?.error?.message || "";
             } catch (_) {}
+
+            const isHighDemand = status === 503 || status === 429 || /high demand|overloaded|unavailable/i.test(detail);
+            if (isHighDemand) {
+                return "ضغط مؤقت على خوادم Gemini حاليًا، جارٍ المحاولة تلقائيًا... أعد المحاولة بعد ثوانٍ إذا استمر.";
+            }
+
+            if (status === 401 || status === 403) {
+                const suffix = detail ? ` (${detail})` : "";
+                return `خطأ صلاحية/مصادقة (${status}) مع Gemini API${suffix}. تأكد من صحة المفتاح، ومن تفعيل Generative Language API، ومن السماح لنطاق GitHub Pages في إعدادات المفتاح.`;
+            }
+            if (detail) return `تعذر الاتصال بـ Gemini (${status}): ${detail}`;
             return `تعذر الاتصال بخدمة Gemini (رمز الحالة: ${status}). تحقق من صلاحية مفتاح API أو الاتصال بالإنترنت.`;
         }
 
         async function callGemini({ parts, systemInstruction, jsonSchema = null }) {
             const key = getActiveApiKey();
             if (!key) {
-                throw new Error("مفتاح Gemini API غير متوفر. افتح الإعدادات لإضافة المفتاح.");
+                openApiKeyModal();
+                throw new Error("يرجى إدخال مفتاح Gemini API أولاً من نافذة الإعدادات للمتابعة.");
             }
 
             let lastError = null;
-
             for (let mIdx = 0; mIdx < GEMINI_MODELS_CHAIN.length; mIdx++) {
                 const modelName = GEMINI_MODELS_CHAIN[mIdx];
                 const supportsThinkingConfig = modelName.includes("2.5") || modelName.includes("3.");
@@ -1558,13 +1486,9 @@
                 const payload = {
                     contents: [{ role: "user", parts }],
                     systemInstruction: { parts: [{ text: systemInstruction }] },
-                    generationConfig: {
-                        temperature: 0.3
-                    }
+                    generationConfig: { temperature: 0.3 }
                 };
-                if (supportsThinkingConfig) {
-                    payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-                }
+                if (supportsThinkingConfig) payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
                 if (jsonSchema) {
                     payload.generationConfig.responseMimeType = "application/json";
                     payload.generationConfig.responseSchema = jsonSchema;
@@ -1572,36 +1496,42 @@
 
                 const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
 
-                for (let attempt = 0; attempt < 2; attempt++) {
+                for (let attempt = 0; attempt < 3; attempt++) {
                     try {
                         const res = await fetch(endpoint, {
                             method: "POST",
-                            headers: { "Content-Type": "application/json" },
+                            headers: {
+                                "Content-Type": "application/json",
+                                "x-goog-api-key": key
+                            },
                             body: JSON.stringify(payload)
                         });
 
                         const bodyText = await res.text();
                         if (!res.ok) {
-                            // If model is 404 / deprecated / unsupported, immediately try next model in chain
+                            const isHighDemand = res.status === 503 || res.status === 429 || /high demand|overloaded|unavailable/i.test(bodyText);
+                            lastError = new Error(
+                                isHighDemand
+                                    ? "ضغط مؤقت على خوادم Gemini (503/429). حاول مرة أخرى بعد ثوانٍ قليلة."
+                                    : extractReadableApiError(bodyText, res.status)
+                            );
+
                             if (res.status === 404 || res.status === 400) {
-                                lastError = new Error(extractReadableApiError(bodyText, res.status));
                                 break;
                             }
-                            const isRetryable = res.status === 429 || res.status >= 500;
-                            lastError = new Error(extractReadableApiError(bodyText, res.status));
-                            if (isRetryable && attempt < 1) {
-                                await new Promise(r => setTimeout(r, 550));
-                                continue;
+                            if (isHighDemand || res.status >= 500) {
+                                if (attempt < 2) {
+                                    await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+                                    continue;
+                                }
+                                break;
                             }
                             throw lastError;
                         }
 
                         let data;
-                        try {
-                            data = JSON.parse(bodyText);
-                        } catch (_) {
-                            throw new Error("وصل رد غير متوقع من خدمة Gemini ولم يمكن قراءته.");
-                        }
+                        try { data = JSON.parse(bodyText); }
+                        catch (_) { throw new Error("وصل رد غير متوقع من خدمة Gemini ولم يمكن قراءته."); }
 
                         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
                         if (!rawText || !String(rawText).trim()) {
@@ -1614,34 +1544,26 @@
                                 .replace(/^```\s*/i, "")
                                 .replace(/```$/i, "")
                                 .trim();
-                            try {
-                                return JSON.parse(cleanedJson);
-                            } catch (_) {
-                                throw new Error("تعذر تنسيق استجابة السبورة القادمة من Gemini. حاول مرة أخرى.");
-                            }
+                            try { return JSON.parse(cleanedJson); }
+                            catch (_) { throw new Error("تعذر تنسيق استجابة السبورة القادمة من Gemini. حاول مرة أخرى."); }
                         }
 
                         return String(rawText).trim();
                     } catch (err) {
                         lastError = err instanceof Error ? err : new Error("حدث خطأ أثناء التواصل مع Gemini.");
-                        if (err instanceof TypeError && attempt < 1) {
-                            await new Promise(r => setTimeout(r, 550));
+                        if (err instanceof TypeError && attempt < 2) {
+                            await new Promise(r => setTimeout(r, 650 * (attempt + 1)));
                             continue;
                         }
-                        if (lastError.message.includes("(404)") || lastError.message.includes("no longer available")) {
-                            break;
-                        }
+                        if (lastError.message.includes("(404)") || lastError.message.includes("no longer available")) break;
+                        if (/ضغط مؤقت|503|429/.test(lastError.message)) break;
                         throw lastError;
                     }
                 }
             }
-
             throw lastError || new Error("تعذر إتمام الطلب مع Gemini.");
         }
 
-        /* =====================================================================
-           6. SECTION 3: AUTHENTIC FULL SCHOOL EXAM SHEET CANVAS (High-Res PNG)
-           ===================================================================== */
         const examCanvas = document.getElementById("examSheetCanvas");
         const examCtx = examCanvas ? examCanvas.getContext("2d") : null;
 
@@ -1665,9 +1587,8 @@
             let current = "";
             for (const word of words) {
                 const candidate = current ? `${current} ${word}` : word;
-                if (c.measureText(candidate).width <= maxWidth) {
-                    current = candidate;
-                } else {
+                if (c.measureText(candidate).width <= maxWidth) current = candidate;
+                else {
                     if (current) lines.push(current);
                     current = word;
                 }
@@ -1676,20 +1597,18 @@
             return lines;
         }
 
-        function drawSchoolCrestIcon(c, cx, cy, radius, colA = "#1E293B", colB = "#D97706") {
+        function drawSchoolCrestIcon(c, cx, cy, radius) {
             c.save();
             c.translate(cx, cy);
 
-            // Outer Navy & Gold School Emblem Ring
             c.beginPath();
             c.arc(0, 0, radius, 0, Math.PI * 2);
-            c.fillStyle = colA;
+            c.fillStyle = "#1E293B";
             c.fill();
             c.lineWidth = 2.5;
-            c.strokeStyle = colB;
+            c.strokeStyle = "#D97706";
             c.stroke();
 
-            // Inner Open Book + Torch/Star Symbol
             c.fillStyle = "#FAF8F5";
             c.beginPath();
             c.moveTo(-radius * 0.48, -radius * 0.12);
@@ -1701,16 +1620,14 @@
             c.closePath();
             c.fill();
 
-            // Center Spine
-            c.strokeStyle = colB;
+            c.strokeStyle = "#D97706";
             c.lineWidth = 1.8;
             c.beginPath();
             c.moveTo(0, -radius * 0.1);
             c.lineTo(0, radius * 0.3);
             c.stroke();
 
-            // Crown / Academic Cap Accent Above Book
-            c.fillStyle = colB;
+            c.fillStyle = "#F59E0B";
             c.beginPath();
             c.moveTo(0, -radius * 0.54);
             c.lineTo(radius * 0.32, -radius * 0.38);
@@ -1722,385 +1639,207 @@
             c.restore();
         }
 
-        let examTemplate = null;          // layout learned from the old exam by Gemini
-        let examEmblemCanvas = null;      // real emblem cropped from the old exam image
-
-        const DEFAULT_EXAM_SECTIONS = [
-            {
-                sectionHeader: "السؤال الأول: اختر الإجابة الصحيحة مما بين القوسين",
-                marks: "١٠ درجات",
-                items: [
-                    "١) المفهوم العلمي الأساسي الذي يربط بين دروس الوحدة المستهدفة هو ..........  ( أ - التفاعل المتبادل   /   ب - الثبات المطلق   /   ج - العشوائية )",
-                    "٢) عند تطبيق القانون في الظروف القياسية فإن الناتج النهائي يعتمد على ..........  ( أ - الكتلة فقط   /   ب - المعطيات الأساسية   /   ج - الزمن فقط )"
-                ]
-            },
-            {
-                sectionHeader: "السؤال الثاني: أكمل العبارات الآتية بما يناسبها علمياً",
-                marks: "١٠ درجات",
-                items: [
-                    "١) تنقسم المكونات الرئيسية للدرس إلى ............................ و ............................ .",
-                    "٢) يُستخدم مبدأ التحليل المقارن للوصول إلى ............................ بدقة عالية."
-                ]
-            },
-            {
-                sectionHeader: "السؤال الثالث: أجب عن الأسئلة المقالية والتطبيقية التالية",
-                marks: "١٠ درجات",
-                items: [
-                    "١) علّل لما يأتي: ضرورة التحقق من خطوات الحل ووحدات القياس قبل كتابة النتيجة النهائية.",
-                    "٢) مسألة تطبيقية: اكتب القانون المستخدم ثم احسب القيمة المطلوبة موضحاً خطوات الحل."
-                ]
-            }
-        ];
-
         function getActiveExamSections() {
             if (structuredExamPaper && Array.isArray(structuredExamPaper.sections) && structuredExamPaper.sections.length > 0) {
                 return structuredExamPaper.sections;
             }
-            return DEFAULT_EXAM_SECTIONS;
-        }
-
-        function buildDefaultExamTemplate() {
-            const subject = sanitizeCleanLine(document.getElementById("examSubjectGrade")?.value) || "........................";
-            return {
-                headerBlocks: [{ position: "right", lines: ["وزارة التربية والتعليم", "مديرية التربية والتعليم: ........................", "مدرسة: ........................"] }],
-                emblem: { present: true, position: "center", imageIndex: 0, box: null },
-                titleLines: [
-                    { text: "امتحان ........................ - نموذج متوقع", size: "big" },
-                    { text: `المادة: ${subject}`, size: "normal" }
-                ],
-                infoRows: [
-                    { cells: [{ label: "اسم الطالب", value: "", blank: true }, { label: "الفصل", value: "", blank: true }] },
-                    { cells: [{ label: "الزمن", value: "........", blank: false }, { label: "الدرجة الكلية", value: "........", blank: false }] }
-                ],
-                infoStyle: "boxed",
-                borderStyle: "double",
-                sectionStyle: "bar",
-                primaryColor: "#1E293B",
-                accentColor: "#B45309",
-                footerText: "انتهت الأسئلة مع أطيب التمنيات بالنجاح والتفوق"
-            };
-        }
-
-        function normalizeExamTemplate(t) {
-            const def = buildDefaultExamTemplate();
-            if (!t || typeof t !== "object") return def;
-            const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(String(v || "").trim()) ? String(v).trim() : d);
-            const pos = (v) => (["right", "left", "center"].includes(String(v || "").toLowerCase()) ? String(v).toLowerCase() : "center");
-            const pick = (v, list, d) => (list.includes(String(v || "").toLowerCase()) ? String(v).toLowerCase() : d);
-
-            const headerBlocks = (Array.isArray(t.headerBlocks) ? t.headerBlocks : [])
-                .map(b => ({ position: pos(b?.position), lines: (Array.isArray(b?.lines) ? b.lines : []).map(sanitizeCleanLine).filter(Boolean).slice(0, 6) }))
-                .filter(b => b.lines.length);
-
-            const titleLines = (Array.isArray(t.titleLines) ? t.titleLines : [])
-                .map(l => ({ text: sanitizeCleanLine(l?.text), size: String(l?.size || "").toLowerCase() === "big" ? "big" : "normal" }))
-                .filter(l => l.text)
-                .slice(0, 5);
-
-            const infoRows = (Array.isArray(t.infoRows) ? t.infoRows : [])
-                .map(r => ({
-                    cells: (Array.isArray(r?.cells) ? r.cells : [])
-                        .map(c => ({ label: sanitizeCleanLine(c?.label), value: sanitizeCleanLine(c?.value), blank: !!c?.blank }))
-                        .filter(c => c.label || c.value)
-                        .slice(0, 4)
-                }))
-                .filter(r => r.cells.length)
-                .slice(0, 4);
-
-            const em = t.emblem || {};
-            return {
-                headerBlocks,
-                emblem: {
-                    present: !!em.present,
-                    position: pos(em.position),
-                    imageIndex: Number.isFinite(Number(em.imageIndex)) ? Number(em.imageIndex) : 0,
-                    box: Array.isArray(em.box) && em.box.length === 4 ? em.box.map(Number) : null
+            return [
+                {
+                    sectionHeader: "السؤال الأول: اختر الإجابة الصحيحة مما بين القوسين",
+                    marks: "١٠ درجات",
+                    items: [
+                        "١) المفهوم العلمي الأساسي الذي يربط بين دروس الوحدة المستهدفة هو ..........  ( أ - التفاعل المتبادل   /   ب - الثبات المطلق   /   ج - العشوائية )",
+                        "٢) عند تطبيق القانون في الظروف القياسية فإن الناتج النهائي يعتمد على ..........  ( أ - الكتلة فقط   /   ب - المعطيات الأساسية   /   ج - الزمن فقط )"
+                    ]
                 },
-                titleLines: titleLines.length ? titleLines : def.titleLines,
-                infoRows,
-                infoStyle: pick(t.infoStyle, ["boxed", "plain"], "boxed"),
-                borderStyle: pick(t.borderStyle, ["double", "single", "none"], "single"),
-                sectionStyle: pick(t.sectionStyle, ["bar", "underline", "plain"], "bar"),
-                primaryColor: hex(t.primaryColor, "#1E293B"),
-                accentColor: hex(t.accentColor, "#B45309"),
-                footerText: sanitizeCleanLine(t.footerText || "")
-            };
-        }
-
-        function getActiveExamTemplate() {
-            return examTemplate || buildDefaultExamTemplate();
-        }
-
-        // Crop the real school emblem out of the uploaded old-exam image (box = [ymin, xmin, ymax, xmax] on a 0-1000 scale)
-        async function cropEmblemFromAttachment(emblem) {
-            try {
-                if (!emblem || !emblem.present || !emblem.box) return null;
-                const idx = Math.max(0, Math.min(pastExamAttachments.length - 1, emblem.imageIndex || 0));
-                const att = pastExamAttachments[idx];
-                if (!att) return null;
-                const img = await new Promise((res, rej) => {
-                    const im = new Image();
-                    im.onload = () => res(im);
-                    im.onerror = rej;
-                    im.src = `data:${att.mimeType};base64,${att.data}`;
-                });
-                let [y1, x1, y2, x2] = emblem.box;
-                if ([y1, x1, y2, x2].some(n => !Number.isFinite(n))) return null;
-                const pad = 8;
-                y1 = Math.max(0, y1 - pad); x1 = Math.max(0, x1 - pad);
-                y2 = Math.min(1000, y2 + pad); x2 = Math.min(1000, x2 + pad);
-                const sx = (x1 / 1000) * img.naturalWidth;
-                const sy = (y1 / 1000) * img.naturalHeight;
-                const sw = ((x2 - x1) / 1000) * img.naturalWidth;
-                const sh = ((y2 - y1) / 1000) * img.naturalHeight;
-                if (sw < 16 || sh < 16) return null;
-                const cv = document.createElement("canvas");
-                cv.width = Math.round(sw);
-                cv.height = Math.round(sh);
-                cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
-                return cv;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function drawExamEmblem(c, cx, cy, r, T) {
-            if (examEmblemCanvas) {
-                const size = r * 2;
-                const ratio = examEmblemCanvas.width / examEmblemCanvas.height;
-                let w = size, h = size;
-                if (ratio > 1) h = size / ratio; else w = size * ratio;
-                c.drawImage(examEmblemCanvas, cx - w / 2, cy - h / 2, w, h);
-            } else {
-                drawSchoolCrestIcon(c, cx, cy, r, T.primaryColor, T.accentColor);
-            }
-        }
-
-        function fitFont(c, text, weight, size, minSize, maxW) {
-            let s = size;
-            c.font = `${weight} ${s}px 'Cairo', 'Inter', sans-serif`;
-            while (s > minSize && c.measureText(text).width > maxW) {
-                s -= 0.5;
-                c.font = `${weight} ${s}px 'Cairo', 'Inter', sans-serif`;
-            }
-        }
-
-        // Paints the whole paper. Returns the Y where the content ends (used to size the page).
-        function paintExamPaper(c, W, H, T, sections) {
-            const P = T.primaryColor, A = T.accentColor;
-            const R = W - 58, L = 58;
-
-            c.fillStyle = "#FFFFFF";
-            c.fillRect(0, 0, W, H);
-
-            if (T.emblem.present) {
-                c.save();
-                c.globalAlpha = 0.045;
-                drawExamEmblem(c, W / 2, H / 2 + 40, 175, T);
-                c.restore();
-            }
-
-            if (T.borderStyle === "double") {
-                c.strokeStyle = P; c.lineWidth = 3;
-                drawRoundRect(c, 22, 22, W - 44, H - 44, 14); c.stroke();
-                c.strokeStyle = A; c.lineWidth = 1.2;
-                drawRoundRect(c, 30, 30, W - 60, H - 60, 10); c.stroke();
-            } else if (T.borderStyle === "single") {
-                c.strokeStyle = P; c.lineWidth = 2;
-                drawRoundRect(c, 24, 24, W - 48, H - 48, 8); c.stroke();
-            }
-
-            c.textBaseline = "middle";
-
-            // ---------- Header: text blocks + emblem exactly where the old paper had them ----------
-            const emR = 40;
-            const lineH = 23;
-            const em = T.emblem;
-            const top = 56;
-            let headerBottom = top;
-
-            if (em.present) {
-                const ex = em.position === "right" ? R - emR : em.position === "left" ? L + emR : W / 2;
-                drawExamEmblem(c, ex, top + emR, emR, T);
-                headerBottom = Math.max(headerBottom, top + emR * 2);
-            }
-
-            T.headerBlocks.forEach(b => {
-                c.fillStyle = P;
-                c.textAlign = b.position === "right" ? "right" : b.position === "left" ? "left" : "center";
-                let x = b.position === "right" ? R : b.position === "left" ? L : W / 2;
-                let y = top + 10;
-                if (em.present && em.position === b.position) {
-                    if (b.position === "center") y = top + emR * 2 + 18;
-                    else x = b.position === "right" ? R - emR * 2 - 14 : L + emR * 2 + 14;
+                {
+                    sectionHeader: "السؤال الثاني: أكمل العبارات الآتية بما يناسبها علمياً",
+                    marks: "١٠ درجات",
+                    items: [
+                        "١) تنقسم المكونات الرئيسية للدرس إلى ............................ و ............................ .",
+                        "٢) يُستخدم مبدأ التحليل المقارن للوصول إلى ............................ بدقة عالية."
+                    ]
+                },
+                {
+                    sectionHeader: "السؤال الثالث: أجب عن الأسئلة المقالية والتطبيقية التالية",
+                    marks: "١٠ درجات",
+                    items: [
+                        "١) علّل لما يأتي: ضرورة التحقق من خطوات الحل ووحدات القياس قبل كتابة النتيجة النهائية.",
+                        "٢) مسألة تطبيقية: اكتب القانون المستخدم ثم احسب القيمة المطلوبة موضحاً خطوات الحل."
+                    ]
                 }
-                const maxW = b.position === "center" ? W - 160 : W / 2 - 110;
-                b.lines.forEach((line, i) => {
-                    fitFont(c, line, i === 0 ? 800 : 700, i === 0 ? 14.5 : 13.5, 10.5, maxW);
-                    c.fillText(line, x, y + i * lineH);
-                });
-                headerBottom = Math.max(headerBottom, y + b.lines.length * lineH);
-            });
-
-            let y = headerBottom + 18;
-
-            // ---------- Title lines (exam name / subject / term / year) ----------
-            c.textAlign = "center";
-            T.titleLines.forEach(l => {
-                if (l.size === "big") {
-                    c.fillStyle = "#0F172A";
-                    fitFont(c, l.text, 900, 21, 13, W - 120);
-                    c.fillText(l.text, W / 2, y + 12);
-                    y += 34;
-                } else {
-                    c.fillStyle = A;
-                    fitFont(c, l.text, 800, 15, 11, W - 120);
-                    c.fillText(l.text, W / 2, y + 10);
-                    y += 28;
-                }
-            });
-
-            c.strokeStyle = P; c.lineWidth = 2;
-            c.beginPath(); c.moveTo(44, y + 6); c.lineTo(W - 44, y + 6); c.stroke();
-            y += 18;
-
-            // ---------- Info rows (name / class / code / time / marks...) ----------
-            if (T.infoRows.length) {
-                const rowH = 33;
-                const boxH = T.infoRows.length * rowH;
-                if (T.infoStyle === "boxed") {
-                    c.fillStyle = "#F8FAFC";
-                    drawRoundRect(c, 44, y, W - 88, boxH, 8); c.fill();
-                    c.strokeStyle = "#CBD5E1"; c.lineWidth = 1.4; c.stroke();
-                }
-                T.infoRows.forEach((row, rIdx) => {
-                    const n = row.cells.length;
-                    const cellW = (W - 88) / n;
-                    const cy = y + rIdx * rowH + rowH / 2;
-
-                    if (T.infoStyle === "boxed" && rIdx > 0) {
-                        c.strokeStyle = "#CBD5E1"; c.lineWidth = 1;
-                        c.beginPath(); c.moveTo(44, y + rIdx * rowH); c.lineTo(W - 44, y + rIdx * rowH); c.stroke();
-                    }
-
-                    row.cells.forEach((cell, i) => {
-                        const xRight = W - 44 - i * cellW;
-                        const xLeft = xRight - cellW;
-                        if (T.infoStyle === "boxed" && i > 0) {
-                            c.strokeStyle = "#CBD5E1"; c.lineWidth = 1;
-                            c.beginPath(); c.moveTo(xRight, y + rIdx * rowH); c.lineTo(xRight, y + (rIdx + 1) * rowH); c.stroke();
-                        }
-                        c.fillStyle = "#1E293B";
-                        c.textAlign = "right";
-                        const labelText = cell.label ? `${cell.label}:` : "";
-                        if (cell.blank || !cell.value) {
-                            fitFont(c, labelText, 700, 13.5, 10.5, cellW - 24);
-                            c.fillText(labelText, xRight - 12, cy);
-                            const lw = c.measureText(labelText).width;
-                            c.strokeStyle = "#94A3B8"; c.lineWidth = 1; c.setLineDash([2, 3]);
-                            c.beginPath(); c.moveTo(xRight - 12 - lw - 8, cy + 8); c.lineTo(xLeft + 12, cy + 8); c.stroke();
-                            c.setLineDash([]);
-                        } else {
-                            const full = `${labelText} ${cell.value}`.trim();
-                            fitFont(c, full, 700, 13.5, 10.5, cellW - 24);
-                            c.fillText(full, xRight - 12, cy);
-                        }
-                    });
-                });
-                y += boxH + 18;
-            } else {
-                y += 4;
-            }
-
-            // ---------- Sections & questions ----------
-            const innerContentW = W - 110;
-            sections.forEach((sec, sIdx) => {
-                const secHeader = sanitizeCleanLine(sec.sectionHeader || `السؤال ${sIdx + 1}`);
-                const secMarks = sanitizeCleanLine(sec.marks || "");
-
-                if (T.sectionStyle === "bar") {
-                    c.fillStyle = P;
-                    drawRoundRect(c, 44, y, W - 88, 36, 8); c.fill();
-                    c.fillStyle = "#FFFFFF";
-                    c.textAlign = "right";
-                    fitFont(c, secHeader, 800, 15, 11, W - 220);
-                    c.fillText(secHeader, W - 60, y + 18);
-                    if (secMarks) {
-                        c.fillStyle = "#FDE68A";
-                        c.font = "800 13px 'Cairo', 'Inter', sans-serif";
-                        c.textAlign = "left";
-                        c.fillText(`[ ${secMarks} ]`, 60, y + 18);
-                    }
-                    y += 46;
-                } else {
-                    c.fillStyle = P;
-                    c.textAlign = "right";
-                    fitFont(c, secHeader, 800, 15.5, 11, W - 220);
-                    c.fillText(secHeader, W - 60, y + 14);
-                    if (secMarks) {
-                        c.fillStyle = A;
-                        c.font = "800 13px 'Cairo', 'Inter', sans-serif";
-                        c.textAlign = "left";
-                        c.fillText(`[ ${secMarks} ]`, 60, y + 14);
-                    }
-                    if (T.sectionStyle === "underline") {
-                        c.strokeStyle = P; c.lineWidth = 1.4;
-                        c.beginPath(); c.moveTo(48, y + 28); c.lineTo(W - 48, y + 28); c.stroke();
-                    }
-                    y += 40;
-                }
-
-                (sec.items || []).forEach((itemText) => {
-                    const cleanQ = sanitizeCleanLine(itemText);
-                    c.font = "600 15.5px 'Cairo', 'Inter', sans-serif";
-                    const lines = wrapCanvasLine(c, cleanQ, innerContentW - 24);
-                    const rowH = Math.max(30, lines.length * 25 + 10);
-
-                    c.fillStyle = "#0F172A";
-                    c.textAlign = "right";
-                    c.textBaseline = "top";
-                    lines.forEach((line, lIdx) => c.fillText(line, W - 62, y + 4 + lIdx * 25));
-                    c.textBaseline = "middle";
-
-                    if (/أكمل|علل|اذكر|احسب|اشرح|قارن|ما المقصود|complete|explain|calculate|define/i.test(cleanQ)) {
-                        c.strokeStyle = "#CBD5E1"; c.setLineDash([4, 4]); c.lineWidth = 1;
-                        c.beginPath(); c.moveTo(64, y + rowH - 3); c.lineTo(W - 64, y + rowH - 3); c.stroke();
-                        c.setLineDash([]);
-                    }
-                    y += rowH;
-                });
-                y += 14;
-            });
-
-            // ---------- Footer (only if the old paper had one) ----------
-            if (T.footerText) {
-                c.strokeStyle = "#CBD5E1"; c.lineWidth = 1.2;
-                c.beginPath(); c.moveTo(44, H - 68); c.lineTo(W - 44, H - 68); c.stroke();
-                c.fillStyle = "#475569";
-                c.textAlign = "center";
-                fitFont(c, T.footerText, 700, 13, 10, W - 120);
-                c.fillText(T.footerText, W / 2, H - 48);
-            }
-            return y;
+            ];
         }
 
         function renderExamSheetCanvas() {
             if (!examCtx || !examCanvas) return;
-            const W = 860;
-            const T = getActiveExamTemplate();
+
+            const paperW = 860;
             const sections = getActiveExamSections();
 
-            // Pass 1: paint on a tall scratch canvas just to measure the real content height
-            const scratch = document.createElement("canvas");
-            scratch.width = W; scratch.height = 6000;
-            const endY = paintExamPaper(scratch.getContext("2d"), W, 6000, T, sections);
+            const measureCanvas = document.createElement("canvas");
+            const mCtx = measureCanvas.getContext("2d");
+            let calcY = 236;
+            const innerContentW = paperW - 110;
 
-            const H = Math.max(1000, Math.round(endY + 95));
+            sections.forEach((sec) => {
+                calcY += 46;
+                (sec.items || []).forEach((itemText) => {
+                    mCtx.font = "600 15.5px 'Cairo', 'Inter', sans-serif";
+                    const lines = wrapCanvasLine(mCtx, sanitizeCleanLine(itemText), innerContentW - 24);
+                    calcY += Math.max(30, lines.length * 25 + 10);
+                });
+                calcY += 16;
+            });
+
+            const paperH = Math.max(980, calcY + 95);
             const dpr = Math.min(2, window.devicePixelRatio || 1.5);
-            examCanvas.width = W * dpr;
-            examCanvas.height = H * dpr;
+            examCanvas.width = paperW * dpr;
+            examCanvas.height = paperH * dpr;
             examCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            paintExamPaper(examCtx, W, H, T, sections);
+
+            examCtx.fillStyle = "#FFFFFF";
+            examCtx.fillRect(0, 0, paperW, paperH);
+
+            examCtx.save();
+            examCtx.globalAlpha = 0.045;
+            drawSchoolCrestIcon(examCtx, paperW / 2, paperH / 2 + 40, 175);
+            examCtx.restore();
+
+            examCtx.strokeStyle = "#1E293B";
+            examCtx.lineWidth = 3;
+            drawRoundRect(examCtx, 22, 22, paperW - 44, paperH - 44, 14);
+            examCtx.stroke();
+
+            examCtx.strokeStyle = "#D97706";
+            examCtx.lineWidth = 1.2;
+            drawRoundRect(examCtx, 30, 30, paperW - 60, paperH - 60, 10);
+            examCtx.stroke();
+
+            const schoolName = sanitizeCleanLine(structuredExamPaper?.schoolHeader) || "ورقة امتحان نموذجية";
+            const examTitle = sanitizeCleanLine(structuredExamPaper?.examTitle) || "نموذج امتحان متوقع";
+            const subjectGrade = sanitizeCleanLine(structuredExamPaper?.subjectGrade || document.getElementById("examSubjectGrade")?.value) || "المادة الدراسية";
+            const durationText = sanitizeCleanLine(structuredExamPaper?.duration) || "حسب المقرر";
+            const totalMarksText = sanitizeCleanLine(structuredExamPaper?.totalMarks) || "موزعة على الأسئلة";
+            const namePlacementText = sanitizeCleanLine(structuredExamPaper?.namePlacement) || "الاسم: .........................................................";
+            const classCodeFormatText = sanitizeCleanLine(structuredExamPaper?.classAndCodeFormat) || "الفصل / الكود: ............................................";
+            const footerStampText = sanitizeCleanLine(structuredExamPaper?.footerNote) || "انتهت الأسئلة مع أطيب التمنيات بالتوفيق • NoteHub";
+
+            drawSchoolCrestIcon(examCtx, paperW - 86, 86, 36);
+            drawSchoolCrestIcon(examCtx, 86, 86, 36);
+
+            examCtx.fillStyle = "#1E293B";
+            examCtx.font = "800 15px 'Cairo', 'Inter', sans-serif";
+            examCtx.textAlign = "center";
+            examCtx.textBaseline = "middle";
+            examCtx.fillText(schoolName, paperW / 2, 58);
+
+            examCtx.fillStyle = "#0F172A";
+            examCtx.font = "900 21px 'Cairo', 'Inter', sans-serif";
+            examCtx.fillText(examTitle, paperW / 2, 90);
+
+            examCtx.fillStyle = "#B45309";
+            examCtx.font = "800 14.5px 'Cairo', 'Inter', sans-serif";
+            examCtx.fillText(subjectGrade, paperW / 2, 120);
+
+            examCtx.strokeStyle = "#1E293B";
+            examCtx.lineWidth = 2;
+            examCtx.beginPath();
+            examCtx.moveTo(44, 142);
+            examCtx.lineTo(paperW - 44, 142);
+            examCtx.stroke();
+
+            examCtx.fillStyle = "#F8FAFC";
+            drawRoundRect(examCtx, 44, 152, paperW - 88, 66, 8);
+            examCtx.fill();
+            examCtx.strokeStyle = "#CBD5E1";
+            examCtx.lineWidth = 1.4;
+            examCtx.stroke();
+
+            examCtx.beginPath();
+            examCtx.moveTo(paperW * 0.44, 152);
+            examCtx.lineTo(paperW * 0.44, 218);
+            examCtx.moveTo(44, 185);
+            examCtx.lineTo(paperW - 44, 185);
+            examCtx.stroke();
+
+            examCtx.fillStyle = "#1E293B";
+            examCtx.font = "700 13.5px 'Cairo', 'Inter', sans-serif";
+            examCtx.textAlign = "right";
+            examCtx.fillText(namePlacementText, paperW - 58, 169);
+            examCtx.fillText(classCodeFormatText, paperW - 58, 202);
+
+            examCtx.fillText(`الزمن: ${durationText}`, paperW * 0.44 - 16, 169);
+            examCtx.fillText(`الدرجة: ${totalMarksText}`, paperW * 0.44 - 16, 202);
+
+            let cursorY = 236;
+
+            sections.forEach((sec, sIdx) => {
+                const secHeader = sanitizeCleanLine(sec.sectionHeader || `السؤال ${sIdx + 1}`);
+                const secMarks = sanitizeCleanLine(sec.marks || "");
+
+                examCtx.fillStyle = "#1E293B";
+                drawRoundRect(examCtx, 44, cursorY, paperW - 88, 36, 8);
+                examCtx.fill();
+
+                examCtx.fillStyle = "#FFFFFF";
+                examCtx.font = "800 15px 'Cairo', 'Inter', sans-serif";
+                examCtx.textAlign = "right";
+                examCtx.textBaseline = "middle";
+                examCtx.fillText(secHeader, paperW - 60, cursorY + 18);
+
+                if (secMarks) {
+                    examCtx.fillStyle = "#FDE68A";
+                    examCtx.font = "800 13px 'Cairo', 'Inter', sans-serif";
+                    examCtx.textAlign = "left";
+                    examCtx.fillText(`[ ${secMarks} ]`, 60, cursorY + 18);
+                }
+
+                cursorY += 46;
+
+                (sec.items || []).forEach((itemText) => {
+                    const cleanQ = sanitizeCleanLine(itemText);
+                    examCtx.font = "600 15.5px 'Cairo', 'Inter', sans-serif";
+                    const lines = wrapCanvasLine(examCtx, cleanQ, innerContentW - 24);
+                    const rowH = Math.max(30, lines.length * 25 + 10);
+
+                    examCtx.fillStyle = "#0F172A";
+                    examCtx.textAlign = "right";
+                    examCtx.textBaseline = "top";
+
+                    lines.forEach((line, lIdx) => {
+                        examCtx.fillText(line, paperW - 62, cursorY + 4 + lIdx * 25);
+                    });
+
+                    if (/أكمل|علل|اذكر|احسب|اشرح|قارن|ما المقصود|complete|explain|calculate|define/i.test(cleanQ)) {
+                        examCtx.strokeStyle = "#CBD5E1";
+                        examCtx.setLineDash([4, 4]);
+                        examCtx.lineWidth = 1;
+                        examCtx.beginPath();
+                        examCtx.moveTo(64, cursorY + rowH - 3);
+                        examCtx.lineTo(paperW - 64, cursorY + rowH - 3);
+                        examCtx.stroke();
+                        examCtx.setLineDash([]);
+                    }
+
+                    cursorY += rowH;
+                });
+
+                cursorY += 14;
+            });
+
+            examCtx.strokeStyle = "#CBD5E1";
+            examCtx.lineWidth = 1.2;
+            examCtx.beginPath();
+            examCtx.moveTo(44, paperH - 68);
+            examCtx.lineTo(paperW - 44, paperH - 68);
+            examCtx.stroke();
+
+            examCtx.fillStyle = "#475569";
+            examCtx.font = "700 13px 'Cairo', 'Inter', sans-serif";
+            examCtx.textAlign = "center";
+            examCtx.textBaseline = "middle";
+            examCtx.fillText(footerStampText, paperW / 2, paperH - 48);
         }
 
         function clearPastExamAttachments() {
@@ -2136,11 +1875,7 @@
                     }
                     if (txt.trim().length > 40) {
                         document.getElementById("pastExamQuestionsText").value += "\n" + sanitizeCleanLine(txt);
-                        // Keep page 1 as an image too, so the AI can see the real header, emblem and layout
-                        const firstPg = await renderPdfPagesAsImages(pdf, [1]);
-                        firstPg.forEach(im => pastExamAttachments.push({ name: `${file.name} p${im.page}`, mimeType: im.mimeType, data: im.data }));
                     } else {
-                        // Scanned PDF exam paper -> render first 3 pages as images so Gemini clones exact style
                         const imgs = await renderPdfPagesAsImages(pdf, [1, 2, 3].filter(n => n <= pdf.numPages));
                         imgs.forEach(im => pastExamAttachments.push({ name: `${file.name} p${im.page}`, mimeType: im.mimeType, data: im.data }));
                     }
@@ -2165,90 +1900,36 @@
         async function runExamPrediction() {
             const btn = document.getElementById("runPredictionBtn");
             const output = document.getElementById("examForecastOutput");
-            const subject = sanitizeCleanLine(document.getElementById("examSubjectGrade")?.value);
-            const pastQs = sanitizeCleanLine(document.getElementById("pastExamQuestionsText")?.value);
-            const strategy = sanitizeCleanLine(document.getElementById("examSyllabusStrategy")?.value);
-
-            if (!subject) {
-                notifyToast("اكتب المادة الأول", "fa-triangle-exclamation");
-                document.getElementById("examSubjectGrade")?.focus();
-                return;
-            }
+            const pastQs = sanitizeCleanLine(document.getElementById("pastExamQuestionsText").value);
+            const subjectGrade = sanitizeCleanLine(document.getElementById("examSubjectGrade")?.value);
+            const strategy = sanitizeCleanLine(document.getElementById("examSyllabusStrategy").value);
 
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-amber-400"></i> <span>جاري تحليل شكل الامتحان القديم وتصميم الورقة...</span>`;
-            output.textContent = "جاري قراءة الورقة القديمة: الشعار، العنوان، مكان الاسم والزمن والدرجة، وتوزيع الأسئلة...";
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-amber-400"></i> <span>جاري تحليل أصل الورقة وشكلها وتوليد الامتحان...</span>`;
+            output.textContent = "جاري فحص أصل الامتحان (النمط العام، الأيقونة/الختم، الاسم، الفصل والكود، الزمن، والدرجات)...";
 
-            const bookCtx = await buildBookContextForRequest(`${subject} ${strategy} ${pastQs}`, 32000);
+            const bookCtx = await buildBookContextForRequest(`${subjectGrade} ${strategy} ${pastQs}`, 32000);
             const mode = LANG_MODES[langIdx];
-            const hasOldImages = pastExamAttachments.length > 0;
 
-            const systemInstruction = `You are NoteHub's Official School Exam Generator and layout analyst.
+            const systemInstruction = `You are NoteHub's Exam Forensics & Paper Designer.
 ${mode.promptRule}
-STEP 1 - LAYOUT: Look carefully at the attached old exam page images (if any) and reproduce the paper's real design in "template": the header text blocks and the side each one sits on, whether an emblem/logo exists and where, the title lines, which student/info fields exist (name, class, seat number, code, date, semester, time, total marks...) and in which row and order, border style, section-heading style, main colors and the closing line. Never invent a field or a line that the old paper does not show, and never drop one that it does show. Copy school, directorate, ministry, term and year wording exactly as printed.
-STEP 2 - QUESTIONS: Write new predicted questions from the textbook/sources that follow the same question types, order, difficulty and marks distribution as the old exam.
-If there is no old exam image, use a standard Egyptian school exam layout and leave school details as dotted blanks.
-Return JSON only.`;
-
-            const cellSchema = {
-                type: "OBJECT",
-                properties: { label: { type: "STRING" }, value: { type: "STRING" }, blank: { type: "BOOLEAN" } },
-                required: ["label"]
-            };
+Carefully examine the uploaded original exam paper (images or text) and the student's textbook/sources.
+Infer automatically from the original paper:
+1. Overall visual style, layout, emblem/crest/stamp style, and how the exam title & header are structured (even if no school name or exam title was typed by the user).
+2. Where and how the student's name is written, how class and student code/seat number are written, whether time/duration is shown on the paper, and how marks/grades are formatted per section or total.
+3. Generate a full predicted exam paper matching that exact style and structure, using the subject/grade provided by the user (or inferred from the paper/books) and target syllabus, plus a clear analysis & answer key.`;
 
             const examSchema = {
                 type: "OBJECT",
                 properties: {
-                    template: {
-                        type: "OBJECT",
-                        properties: {
-                            layoutSummary: { type: "STRING" },
-                            headerBlocks: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: {
-                                        position: { type: "STRING" },
-                                        lines: { type: "ARRAY", items: { type: "STRING" } }
-                                    },
-                                    required: ["position", "lines"]
-                                }
-                            },
-                            emblem: {
-                                type: "OBJECT",
-                                properties: {
-                                    present: { type: "BOOLEAN" },
-                                    position: { type: "STRING" },
-                                    imageIndex: { type: "INTEGER" },
-                                    box: { type: "ARRAY", items: { type: "NUMBER" } }
-                                },
-                                required: ["present"]
-                            },
-                            titleLines: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: { text: { type: "STRING" }, size: { type: "STRING" } },
-                                    required: ["text"]
-                                }
-                            },
-                            infoRows: {
-                                type: "ARRAY",
-                                items: {
-                                    type: "OBJECT",
-                                    properties: { cells: { type: "ARRAY", items: cellSchema } },
-                                    required: ["cells"]
-                                }
-                            },
-                            infoStyle: { type: "STRING" },
-                            borderStyle: { type: "STRING" },
-                            sectionStyle: { type: "STRING" },
-                            primaryColor: { type: "STRING" },
-                            accentColor: { type: "STRING" },
-                            footerText: { type: "STRING" }
-                        },
-                        required: ["headerBlocks", "emblem", "titleLines", "infoRows"]
-                    },
+                    schoolHeader: { type: "STRING" },
+                    examTitle: { type: "STRING" },
+                    subjectGrade: { type: "STRING" },
+                    namePlacement: { type: "STRING" },
+                    classAndCodeFormat: { type: "STRING" },
+                    duration: { type: "STRING" },
+                    totalMarks: { type: "STRING" },
+                    footerNote: { type: "STRING" },
                     sections: {
                         type: "ARRAY",
                         items: {
@@ -2263,27 +1944,19 @@ Return JSON only.`;
                     },
                     answerKeyAndStrategy: { type: "STRING" }
                 },
-                required: ["template", "sections", "answerKeyAndStrategy"]
+                required: ["examTitle", "sections", "answerKeyAndStrategy"]
             };
 
-            const prompt = `المادة: ${subject}
-الدروس أو الوحدات المقررة: ${strategy || "المنهج المقرر بالكامل (حسب الكتب المرفقة)"}
-عدد صور الامتحان القديم المرفقة: ${hasOldImages ? Math.min(3, pastExamAttachments.length) : 0} (الصورة الأولى رقمها 0)
-نص الامتحان القديم (إن وجد): ${pastQs || "غير متوفر"}
-محتوى الكتب والمصادر المرفوعة: ${bookCtx.text || "اعتمد على المنهج القياسي للمادة"}
+            const prompt = `حلّل أصل ورقة الامتحان المرفقة وولّد ورقة امتحان متوقعة بنفس أسلوبها:
+- المادة / الصف (الذي كتبه الطالب): ${subjectGrade || "استنتجه من الورقة أو الكتب المرفوعة"}
+- المنهج أو الدروس المستهدفة: ${strategy || "استنتجه من الكتب والمصادر المرفوعة"}
+- نص إضافي من امتحان قديم (إن وجد): ${pastQs || "مرفق في الصور أو غير مكتوب"}
+- محتوى الكتب والمصادر المرفوعة: ${bookCtx.text || "اعتمد على المادة المذكورة"}
 
-المطلوب:
-1) حلّل شكل الورقة القديمة وارسمه في template:
-- headerBlocks: كل كتلة نص في أعلى الورقة (وزارة / مديرية / إدارة / مدرسة) مع مكانها position = right أو left أو center، والسطور بنفس الكتابة المطبوعة.
-- emblem: هل في شعار أو أيقونة؟ present، مكانه position، imageIndex لرقم الصورة اللي فيها الشعار، و box = [ymin, xmin, ymax, xmax] بمقياس 0 إلى 1000 يحيط بالشعار فقط.
-- titleLines: عنوان الامتحان (الدور/الشهر/الفصل الدراسي/العام) واسم المادة والصف، السطر الأهم size=big والباقي normal.
-- infoRows: صفوف خانات الطالب والامتحان بالترتيب من اليمين لليسار زي ما بتظهر في الورقة (اسم الطالب، الفصل، رقم الجلوس، الكود، التاريخ، الزمن، الدرجة...). blank=true لو الخانة بيملاها الطالب، ولو مكتوب لها قيمة اكتبها في value. ضيف الزمن والدرجة والكود والفصل بس لو موجودين فعلاً في الورقة القديمة.
-- infoStyle: boxed لو الخانات جوه إطار أو جدول، plain لو سطور عادية. borderStyle: double أو single أو none. sectionStyle: bar أو underline أو plain. primaryColor وaccentColor بصيغة hex من ألوان الورقة. footerText لو في سطر ختامي مطبوع، وإلا اتركه فاضي.
-- layoutSummary: جملة أو اتنين بالمصري تشرح شكل الورقة اللي اكتشفته.
-2) اكتب من ٣ إلى ٤ أسئلة رئيسية جديدة من الكتاب بنفس أنواع وتوزيع درجات الامتحان القديم، مع نموذج إجابة مختصر في answerKeyAndStrategy.`;
+ملاحظة مهمة: لا تشترط وجود اسم مدرسة أو عنوان مكتوب من المستخدم؛ استنتج شكل الورقة وأسلوبها ومكان الاسم والفصل والكود والزمن والدرجة من أصل الورقة المرفقة، واكتب في answerKeyAndStrategy ملخصاً واضحاً لتحليل شكل الورقة وتوزيع الدرجات مع نموذج الإجابة.`;
 
             const examParts = [{ text: prompt }];
-            for (const att of pastExamAttachments.slice(0, 3)) {
+            for (const att of pastExamAttachments.slice(0, 4)) {
                 examParts.push({ inlineData: { mimeType: att.mimeType, data: att.data } });
             }
             if (bookCtx.images?.length) {
@@ -2294,34 +1967,31 @@ Return JSON only.`;
 
             try {
                 const generated = await callGemini({ parts: examParts, systemInstruction, jsonSchema: examSchema });
-
-                examTemplate = normalizeExamTemplate(generated.template);
-                examEmblemCanvas = hasOldImages ? await cropEmblemFromAttachment(examTemplate.emblem) : null;
-
                 structuredExamPaper = {
-                    sections: Array.isArray(generated.sections) && generated.sections.length ? generated.sections : DEFAULT_EXAM_SECTIONS
+                    schoolHeader: generated.schoolHeader || "ورقة امتحان نموذجية",
+                    examTitle: generated.examTitle || "نموذج امتحان متوقع",
+                    subjectGrade: generated.subjectGrade || subjectGrade || "المادة الدراسية",
+                    namePlacement: generated.namePlacement || "الاسم: .........................................................",
+                    classAndCodeFormat: generated.classAndCodeFormat || "الفصل / الكود: ............................................",
+                    duration: generated.duration || "حسب المقرر",
+                    totalMarks: generated.totalMarks || "موزعة على الأسئلة",
+                    footerNote: generated.footerNote || "انتهت الأسئلة مع أطيب التمنيات بالتوفيق • NoteHub",
+                    sections: generated.sections || []
                 };
 
-                lastExamForecastText = generated.answerKeyAndStrategy || "";
-                const layoutNote = sanitizeCleanLine(generated.template?.layoutSummary || "");
-                output.textContent = (layoutNote ? `شكل الورقة اللي اتحلل: ${layoutNote}\n\n` : "") +
-                    (generated.answerKeyAndStrategy || "تم توليد ورقة الامتحان ونموذج الإجابة بنجاح.");
-
+                output.textContent = generated.answerKeyAndStrategy || "تم تحليل أصل الورقة وتوليد الامتحان المتوقع بنجاح.";
                 renderExamSheetCanvas();
-                notifyToast("تم توليد الورقة بنفس شكل الامتحان القديم!", "fa-check");
+                notifyToast("تم تحليل أصل الورقة وتوليد الامتحان المتوقع!", "fa-check");
             } catch (err) {
                 const errMsg = err?.message || "تعذر إنشاء ورقة الامتحان الآن، جرب مرة أخرى.";
                 output.textContent = errMsg;
                 notifyToast(errMsg, "fa-triangle-exclamation");
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> <span>توليد ورقة الامتحان المدرسية كاملة</span>`;
+                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> <span>تحليل الورقة وتوليد امتحان متوقع مماثل</span>`;
             }
         }
 
-        /* =====================================================================
-           4. INTERACTIVE HTML5 WHITEBOARD CANVAS & STROKE ANIMATION ENGINE
-           ===================================================================== */
         const canvas = document.getElementById("boardCanvas");
         const ctx = canvas ? canvas.getContext("2d") : null;
 
@@ -2366,14 +2036,9 @@ Return JSON only.`;
             const dark = isDarkEffective();
             const isChalk = appearanceState.wallpaperPreset === "chalk";
 
-            if (isChalk) {
-                ctx.fillStyle = "#163026";
-            } else {
-                ctx.fillStyle = dark ? "#141312" : "#FCFBF9";
-            }
+            ctx.fillStyle = isChalk ? "#163026" : (dark ? "#141312" : "#FCFBF9");
             ctx.fillRect(0, 0, w, h);
 
-            // Custom Wallpaper Image if selected
             if (loadedWallpaperImgObj && loadedWallpaperImgObj.complete && loadedWallpaperImgObj.naturalWidth > 0) {
                 ctx.save();
                 ctx.globalAlpha = dark ? 0.28 : 0.35;
@@ -2394,35 +2059,22 @@ Return JSON only.`;
                 ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.06)" : "rgba(168, 162, 158, 0.22)";
                 ctx.lineWidth = 1;
                 for (let x = startX; x < w; x += spacing) {
-                    ctx.beginPath();
-                    ctx.moveTo(x, 0);
-                    ctx.lineTo(x, h);
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
                 }
                 for (let y = startY; y < h; y += spacing) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(w, y);
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
                 }
             } else if (appearanceState.wallpaperPreset === "lined") {
                 ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.08)" : "rgba(59, 130, 246, 0.16)";
                 ctx.lineWidth = 1;
                 for (let y = startY; y < h; y += spacing * 1.3) {
-                    ctx.beginPath();
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(w, y);
-                    ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
                 }
             } else {
-                ctx.fillStyle = isChalk
-                    ? "rgba(255, 255, 255, 0.16)"
-                    : (dark ? "rgba(255, 255, 255, 0.12)" : "rgba(168, 162, 158, 0.34)");
+                ctx.fillStyle = isChalk ? "rgba(255, 255, 255, 0.16)" : (dark ? "rgba(255, 255, 255, 0.12)" : "rgba(168, 162, 158, 0.34)");
                 for (let x = startX; x < w; x += spacing) {
                     for (let y = startY; y < h; y += spacing) {
-                        ctx.beginPath();
-                        ctx.arc(x, y, 1.25, 0, Math.PI * 2);
-                        ctx.fill();
+                        ctx.beginPath(); ctx.arc(x, y, 1.25, 0, Math.PI * 2); ctx.fill();
                     }
                 }
             }
@@ -2494,9 +2146,7 @@ Return JSON only.`;
 
                 const visibleLines = wrapCanvasLine(ctx, shownText, 240);
                 const startY = el.y - ((visibleLines.length - 1) * 22) / 2;
-                visibleLines.forEach((line, i) => {
-                    ctx.fillText(line, el.x, startY + i * 22);
-                });
+                visibleLines.forEach((line, i) => ctx.fillText(line, el.x, startY + i * 22));
             } else if (el.kind === "formula") {
                 ctx.font = `800 18px 'Inter', ${boardFontFamily}`;
                 const boxW = Math.max(180, ctx.measureText(fullText).width + 38);
@@ -2541,15 +2191,12 @@ Return JSON only.`;
                     ctx.fill();
                 }
             } else {
-                // Default "note"
                 ctx.font = `700 15.5px ${boardFontFamily}`;
                 ctx.fillStyle = pal.text;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 const lines = wrapCanvasLine(ctx, shownText, 380);
-                lines.forEach((line, i) => {
-                    ctx.fillText(line, el.x, el.y + i * 23);
-                });
+                lines.forEach((line, i) => ctx.fillText(line, el.x, el.y + i * 23));
             }
 
             ctx.restore();
@@ -2563,12 +2210,9 @@ Return JSON only.`;
 
             drawDottedBackground(w, h);
 
-            if (!activeLesson || !Array.isArray(activeLesson.steps) || renderedStepsCount <= 0) {
-                return;
-            }
+            if (!activeLesson || !Array.isArray(activeLesson.steps) || renderedStepsCount <= 0) return;
 
             ctx.save();
-            // Center virtual 800x600 coordinate stage on user's screen
             const baseScale = Math.min(w / 820, h / 620, 1.15);
             const totalScale = baseScale * viewScale;
             const centerX = w / 2 + viewOffsetX;
@@ -2586,7 +2230,6 @@ Return JSON only.`;
                 (step.elements || []).forEach(el => drawSingleElement(el, progress));
             }
 
-            // Draw glowing amber stylus tip while writing
             if (stylusPos && activeElementProgress < 1) {
                 ctx.save();
                 ctx.translate(stylusPos.x, stylusPos.y);
@@ -2607,7 +2250,6 @@ Return JSON only.`;
             ctx.restore();
         }
 
-        // Board Panning (Mouse & Touch)
         if (canvas) {
             canvas.addEventListener("mousedown", (e) => {
                 isDraggingBoard = true;
@@ -2629,6 +2271,7 @@ Return JSON only.`;
             }, { passive: true });
             canvas.addEventListener("touchend", () => { isDraggingBoard = false; });
         }
+
         window.addEventListener("mousemove", (e) => {
             if (!isDraggingBoard) return;
             viewOffsetX = e.clientX - dragStartX;
@@ -2636,21 +2279,6 @@ Return JSON only.`;
             redrawBoardScene();
         });
         window.addEventListener("mouseup", () => { isDraggingBoard = false; });
-
-        canvas.addEventListener("touchstart", (e) => {
-            if (e.touches.length === 1) {
-                isDraggingBoard = true;
-                dragStartX = e.touches[0].clientX - viewOffsetX;
-                dragStartY = e.touches[0].clientY - viewOffsetY;
-            }
-        }, { passive: true });
-        canvas.addEventListener("touchmove", (e) => {
-            if (!isDraggingBoard || e.touches.length !== 1) return;
-            viewOffsetX = e.touches[0].clientX - dragStartX;
-            viewOffsetY = e.touches[0].clientY - dragStartY;
-            redrawBoardScene();
-        }, { passive: true });
-        canvas.addEventListener("touchend", () => { isDraggingBoard = false; });
 
         function handlePhotoFileSelect(e) {
             const file = e.target.files?.[0];
@@ -2790,7 +2418,6 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                     }
                     const elapsed = now - startTime;
                     const t = Math.min(1, elapsed / durationMs);
-                    // Snappy ease-out cubic for brisk handwriting speed
                     activeElementProgress = 1 - Math.pow(1 - t, 3);
 
                     if (primaryEl) {
@@ -2813,9 +2440,8 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                     }
 
                     redrawBoardScene();
-                    if (t < 1) {
-                        requestAnimationFrame(tick);
-                    } else {
+                    if (t < 1) requestAnimationFrame(tick);
+                    else {
                         activeElementProgress = 1;
                         resolve();
                     }
@@ -2842,11 +2468,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
             resetBoardView();
             document.getElementById("boardEmptyOverlay").classList.add("hidden");
 
-            // Start continuous smooth voice narration across the whole lesson without abrupt mid-lesson cuts
-            const fullSmoothNarration = lesson.steps
-                .map(s => (s.narration || "").trim())
-                .filter(Boolean)
-                .join(" . ");
+            const fullSmoothNarration = lesson.steps.map(s => (s.narration || "").trim()).filter(Boolean).join(" . ");
             const voicePromise = speakNarratedLine(fullSmoothNarration, true);
 
             for (let i = 0; i < lesson.steps.length; i++) {
@@ -2862,9 +2484,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                 const strokeDuration = skipAnimationRequested ? 10 : Math.min(850, Math.max(380, charCount * 14));
 
                 await animateStepStroke(step, token, strokeDuration);
-                if (!skipAnimationRequested) {
-                    await new Promise(r => setTimeout(r, 90));
-                }
+                if (!skipAnimationRequested) await new Promise(r => setTimeout(r, 90));
             }
 
             stylusPos = null;
@@ -2883,9 +2503,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
             renderedStepsCount = Math.max(0, renderedStepsCount - 1);
             stylusPos = null;
             redrawBoardScene();
-            if (renderedStepsCount === 0) {
-                document.getElementById("boardEmptyOverlay").classList.remove("hidden");
-            }
+            if (renderedStepsCount === 0) document.getElementById("boardEmptyOverlay").classList.remove("hidden");
         }
 
         function replayBoardLesson() {
@@ -3026,9 +2644,6 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
             renderSavedMessagesList();
         }
 
-        /* =====================================================================
-           5. SECTION 2: BOOKS & SOURCES (Permanent IndexedDB + Fast Page Cache)
-           ===================================================================== */
         async function handleBookUpload(e) {
             const files = Array.from(e.target.files || []);
             if (!files.length) return;
@@ -3085,17 +2700,12 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                 if (pageNum < 1 || pageNum > pdfDoc.numPages) continue;
                 try {
                     const page = await pdfDoc.getPage(pageNum);
-                    // Optimized scale 1.0 & JPEG 0.65 for ultra-fast API upload & high legibility
                     const viewport = page.getViewport({ scale: 1.0 });
                     tempCanvas.width = viewport.width;
                     tempCanvas.height = viewport.height;
                     await page.render({ canvasContext: tempCtx, viewport }).promise;
                     const jpegUrl = tempCanvas.toDataURL("image/jpeg", 0.65);
-                    images.push({
-                        page: pageNum,
-                        mimeType: "image/jpeg",
-                        data: jpegUrl.split(",")[1]
-                    });
+                    images.push({ page: pageNum, mimeType: "image/jpeg", data: jpegUrl.split(",")[1] });
                 } catch (_) {}
             }
             return images;
@@ -3110,7 +2720,6 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
 
             try {
                 const buf = await file.arrayBuffer();
-                // Clone buffer so IndexedDB can persist raw PDF bytes safely after pdf.js reads it
                 const storableBuffer = buf.slice(0);
                 const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
                 const total = pdf.numPages;
@@ -3132,7 +2741,6 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                     }
                 }
 
-                // Detect scanned / image-only PDFs (no embedded text layer)
                 const isScanned = totalExtractedChars < Math.min(80, total * 15);
                 let initialImages = [];
                 if (isScanned) {
@@ -3151,9 +2759,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                 });
 
                 notifyToast(
-                    isScanned
-                        ? `تم حفظ "${chosenTitle}" (كتاب مصوّر محفوظ دائماً)`
-                        : `تم حفظ "${chosenTitle}" دائماً في المتصفح`,
+                    isScanned ? `تم حفظ "${chosenTitle}" (كتاب مصوّر محفوظ دائماً)` : `تم حفظ "${chosenTitle}" دائماً في المتصفح`,
                     "fa-book"
                 );
             } catch (err) {
@@ -3209,7 +2815,6 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
             mobPill.textContent = n;
             mobPill.classList.toggle("hidden", n === 0);
 
-            // Sync Book Selectors (Top of Whiteboard Dock & Study Studio)
             const dockBar = document.getElementById("dockActiveBookBar");
             const dockSel = document.getElementById("dockBookSelector");
             const studioSel = document.getElementById("studioBookSelector");
@@ -3220,24 +2825,17 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                     `<option value="${b.id}" ${String(b.id) === String(selectedBookId) ? "selected" : ""}>${b.title} (${b.pages} ص${b.isScanned ? " • مصوّر" : ""})</option>`
                 ).join("");
                 if (dockSel) {
-                    dockSel.innerHTML = `<option value="">كل الكتب المرفوعة (${n})</option>` + optionsHtml;
+                    dockSel.innerHTML = `<option value="">كل الكتب والمصادر (${n})</option>` + optionsHtml;
                     dockSel.value = selectedBookId;
                 }
                 if (studioSel) {
-                    studioSel.innerHTML = `<option value="">-- كل الكتب المرفوعة (${n}) --</option>` + optionsHtml;
+                    studioSel.innerHTML = `<option value="">-- كل الكتب والمصادر (${n}) --</option>` + optionsHtml;
                     studioSel.value = selectedBookId;
-                }
-                const examSelEl = document.getElementById("examBookSelector");
-                if (examSelEl) {
-                    examSelEl.innerHTML = `<option value="">كل الكتب المرفوعة (${n})</option>` + optionsHtml;
-                    examSelEl.value = selectedBookId;
                 }
             } else {
                 dockBar?.classList.add("hidden");
-                if (dockSel) dockSel.innerHTML = `<option value="">كل الكتب المرفوعة</option>`;
+                if (dockSel) dockSel.innerHTML = `<option value="">كل الكتب والمصادر</option>`;
                 if (studioSel) studioSel.innerHTML = `<option value="">-- اختر الكتاب المراد المذاكرة منه --</option>`;
-                const examSelEmpty = document.getElementById("examBookSelector");
-                if (examSelEmpty) examSelEmpty.innerHTML = `<option value="">كل الكتب المرفوعة</option>`;
             }
 
             const container = document.getElementById("booksLibraryList");
@@ -3272,8 +2870,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>
-                </div>
-            `;
+                </div>`;
             }).join("");
         }
 
@@ -3320,9 +2917,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                         try {
                             const pdf = await pdfjsLib.getDocument({ data: book.pdfBuffer.slice(0) }).promise;
                             const newlyRendered = await renderPdfPagesAsImages(pdf, missingPages);
-                            for (const img of newlyRendered) {
-                                cachedMap.set(img.page, img);
-                            }
+                            for (const img of newlyRendered) cachedMap.set(img.page, img);
                             book.pageImages = Array.from(cachedMap.values()).slice(0, 24);
                             await dbPutItem("books", book);
                         } catch (_) {}
@@ -3356,10 +2951,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
                 }
             }
 
-            return {
-                text: outputText.slice(0, maxChars),
-                images: collectedImages.slice(0, 3)
-            };
+            return { text: outputText.slice(0, maxChars), images: collectedImages.slice(0, 3) };
         }
 
         function explainSelectedBookLessonOnBoard() {
@@ -3393,7 +2985,7 @@ Space elements vertically (around 85-105px apart) so nothing overlaps.`;
             const mode = LANG_MODES[langIdx];
             const systemInstruction = `You are NoteHub's Book Study Assistant.
 ${mode.promptRule}
-Read the provided book text or scanned book page images carefully, locate the requested lesson/unit/part (e.g., Lesson 3, Unit 2, or specific topic), and explain it clearly and thoroughly.`;
+Read the provided book text or scanned book page images carefully, locate the requested lesson/unit/part, and explain it clearly and thoroughly.`;
 
             const fullPrompt = contextData.text
                 ? `المصادر:\n${contextData.text}\n\nالمطلوب من الكتاب:\n${q}`
@@ -3434,9 +3026,6 @@ Read the provided book text or scanned book page images carefully, locate the re
             runSmartWhiteboardLesson(`اشرح وارسم هذا الجزء على السبورة الذكية:\n${text.slice(0, 1200)}`);
         }
 
-        /* =====================================================================
-           7. CLEAN SAVE MODAL (For Whiteboard or Exam Sheet PNG)
-           ===================================================================== */
         function openSaveSheetModal(kind) {
             saveModalTargetKind = kind;
             const sourceCanvas = kind === "exam" ? examCanvas : canvas;
