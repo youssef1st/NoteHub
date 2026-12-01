@@ -1,0 +1,3257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>نوت هاب | NoteHub AI Smart Whiteboard</title>
+
+    <!-- Minimalist NoteHub Dark & Warm Amber Stylus Icon -->
+    <script>
+        (function initNoteHubBrand() {
+            const noteHubIconSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="124" fill="#151413"/>
+                <rect x="98" y="98" width="316" height="316" rx="60" fill="#FAF8F5"/>
+                <line x1="154" y1="186" x2="322" y2="186" stroke="#151413" stroke-width="20" stroke-linecap="round"/>
+                <line x1="154" y1="248" x2="294" y2="248" stroke="#78716C" stroke-width="16" stroke-linecap="round"/>
+                <line x1="154" y1="310" x2="244" y2="310" stroke="#78716C" stroke-width="16" stroke-linecap="round"/>
+                <circle cx="348" cy="326" r="46" fill="#D97706"/>
+                <path d="M332 342 L364 310" stroke="#FAF8F5" stroke-width="14" stroke-linecap="round"/>
+            </svg>`;
+
+            window.NOTEHUB_ICON_SVG = noteHubIconSVG;
+            const encodedSvg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(noteHubIconSVG);
+
+            let favicon = document.querySelector('link[rel="icon"]');
+            if (!favicon) {
+                favicon = document.createElement("link");
+                favicon.rel = "icon";
+                document.head.appendChild(favicon);
+            }
+            favicon.type = "image/svg+xml";
+            favicon.href = encodedSvg;
+        })();
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PDF.js for Textbook & Exam PDF Indexing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Crisp Arabic + English Typography: Cairo, Tajawal, Amiri & Caveat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Caveat:wght@600;700&family=Inter:wght@500;600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --canvas-bg: #FCFBF9;
+            --surface-glass: rgba(255, 254, 252, 0.92);
+            --dock-glass: rgba(255, 254, 252, 0.96);
+            --header-bg: rgba(252, 251, 249, 0.92);
+            --border-warm: rgba(214, 206, 195, 0.85);
+            --ink-dark: #151413;
+            --ink-muted: #78716C;
+            --card-bg: #FFFFFF;
+            --input-bg: #FFFFFF;
+            --amber-warm: #D97706;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        html.dark-theme {
+            --canvas-bg: #121110;
+            --surface-glass: rgba(28, 26, 24, 0.88);
+            --dock-glass: rgba(30, 28, 26, 0.95);
+            --header-bg: rgba(20, 19, 18, 0.90);
+            --border-warm: rgba(68, 64, 60, 0.85);
+            --ink-dark: #F5F5F4;
+            --ink-muted: #A8A29E;
+            --card-bg: #1C1917;
+            --input-bg: #24211E;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: var(--canvas-bg);
+            color: var(--ink-dark);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Crisp iPadOS Frosted Glass & Warm Surfaces */
+        .frosted-panel {
+            background: var(--surface-glass);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid var(--border-warm);
+            box-shadow:
+                0 12px 30px -8px rgba(0, 0, 0, 0.14),
+                0 4px 12px -2px rgba(120, 53, 15, 0.06);
+        }
+
+        .floating-dock {
+            background: var(--dock-glass);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid var(--border-warm);
+            box-shadow:
+                0 18px 42px -10px rgba(0, 0, 0, 0.22),
+                0 6px 16px -4px rgba(120, 53, 15, 0.08);
+        }
+
+        .app-header-bar {
+            background: var(--header-bg);
+            border-color: var(--border-warm);
+        }
+
+        /* Dark Mode Adaptive Overrides for Tailwind Utility Classes */
+        html.dark-theme .bg-\[\#FCFBF9\],
+        html.dark-theme .bg-\[\#FFFDF9\]\/96,
+        html.dark-theme .bg-white,
+        html.dark-theme .bg-white\/95,
+        html.dark-theme .bg-white\/90,
+        html.dark-theme .bg-white\/70 {
+            background-color: var(--card-bg) !important;
+        }
+        html.dark-theme .bg-stone-50,
+        html.dark-theme .bg-stone-100,
+        html.dark-theme .bg-stone-100\/90 {
+            background-color: #262320 !important;
+        }
+        html.dark-theme .text-\[\#151413\],
+        html.dark-theme .text-stone-800,
+        html.dark-theme .text-stone-700 {
+            color: #F5F5F4 !important;
+        }
+        html.dark-theme .text-stone-600,
+        html.dark-theme .text-stone-500 {
+            color: #A8A29E !important;
+        }
+        html.dark-theme .border-stone-200,
+        html.dark-theme .border-stone-200\/90,
+        html.dark-theme .border-stone-200\/80,
+        html.dark-theme .border-\[\#E7E0D6\] {
+            border-color: #38332E !important;
+        }
+        html.dark-theme .bg-amber-50,
+        html.dark-theme .bg-amber-50\/90,
+        html.dark-theme .bg-amber-50\/40 {
+            background-color: rgba(217, 119, 6, 0.14) !important;
+        }
+        html.dark-theme .text-amber-900,
+        html.dark-theme .text-amber-950 {
+            color: #FBBF24 !important;
+        }
+        html.dark-theme input,
+        html.dark-theme textarea,
+        html.dark-theme select {
+            background-color: var(--input-bg) !important;
+            color: #F5F5F4 !important;
+            border-color: #3F3A34 !important;
+        }
+        html.dark-theme .nav-pill.active {
+            background: #D97706 !important;
+            color: #151413 !important;
+        }
+
+        .top-safe { padding-top: calc(0.55rem + var(--safe-top)); }
+        .bottom-safe { padding-bottom: calc(0.55rem + var(--safe-bottom)); }
+
+        /* Voice Equalizer Bars */
+        .eq-bar {
+            width: 3px;
+            height: 6px;
+            border-radius: 99px;
+            background: #D97706;
+            transition: height 0.15s ease;
+        }
+        .speaking .eq-bar {
+            animation: eqPulse 0.55s infinite ease-in-out alternate;
+        }
+        .eq-bar:nth-child(1) { animation-delay: 0.05s; }
+        .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.35s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+        @keyframes eqPulse { 0% { height: 5px; } 100% { height: 18px; } }
+
+        /* Navigation Pill Active State */
+        .nav-pill {
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nav-pill.active {
+            background: #151413;
+            color: #FAF8F5;
+            box-shadow: 0 8px 18px -4px rgba(21, 20, 19, 0.28);
+        }
+
+        .clean-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .clean-scroll::-webkit-scrollbar-track { background: transparent; }
+        .clean-scroll::-webkit-scrollbar-thumb { background: rgba(168, 162, 158, 0.45); border-radius: 99px; }
+
+        #boardCanvas {
+            touch-action: none;
+            cursor: grab;
+        }
+        #boardCanvas:active { cursor: grabbing; }
+    </style>
+</head>
+<body class="flex flex-col h-full w-full overflow-hidden select-none">
+
+    <!-- =====================================================================
+         1. TOP HEADER BAR (NoteHub Brand + Quick Section Switchers)
+         ===================================================================== -->
+    <header class="app-header-bar top-safe px-3 sm:px-5 pb-2 z-30 flex items-center justify-between gap-2 backdrop-blur-xl border-b shrink-0">
+        
+        <!-- Left: Single Unified Burger Menu Button + Minimalist NoteHub Icon -->
+        <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="toggleSidebar()" title="القائمة الرئيسية والمحفوظات والتصميم"
+                class="frosted-panel w-10 h-10 rounded-xl flex items-center justify-center text-[#151413] hover:bg-amber-50/80 transition shrink-0 relative">
+                <i class="fa-solid fa-bars text-base text-amber-600"></i>
+                <span id="headerSavedDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5"></span>
+            </button>
+
+            <div onclick="openAppearanceModal()" title="اضغط لتغيير الأيقونة والتصميم" id="headerLogoSlot" class="cursor-pointer w-9 h-9 rounded-xl shadow-xs shrink-0 overflow-hidden border border-stone-800/15 flex items-center justify-center bg-[#151413]"></div>
+
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <h1 class="font-cairo font-black text-base sm:text-lg text-[#151413] tracking-tight truncate">نوت هاب</h1>
+                    <span class="font-inter font-bold text-[10px] px-1.5 py-0.5 rounded-md bg-amber-100/80 text-amber-900">NoteHub</span>
+                </div>
+                <p class="text-[11px] text-stone-500 font-semibold truncate">سبورة ذكية • كتب ومصادر • توقع الامتحانات</p>
+            </div>
+        </div>
+
+        <!-- Center: Quick Section Switcher (Desktop/Tablet) -->
+        <nav class="hidden md:flex items-center gap-1 frosted-panel p-1 rounded-2xl">
+            <button onclick="switchWorkspace('whiteboard')" data-ws="whiteboard"
+                class="nav-pill active px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-stone-700 hover:bg-amber-50/70 flex items-center gap-1.5">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span>السبورة الذكية</span>
+            </button>
+            <button onclick="switchWorkspace('books')" data-ws="books"
+                class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-stone-700 hover:bg-amber-50/70 flex items-center gap-1.5">
+                <i class="fa-solid fa-book-open-reader text-amber-600"></i>
+                <span>الكتب والمصادر</span>
+                <span id="topSourceBadge" class="px-1.5 py-0.2 rounded-full bg-stone-200/90 text-stone-800 text-[10px]">0</span>
+            </button>
+            <button onclick="switchWorkspace('exams')" data-ws="exams"
+                class="nav-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-stone-700 hover:bg-amber-50/70 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pen text-amber-600"></i>
+                <span>توقع الامتحانات</span>
+            </button>
+        </nav>
+
+        <!-- Right: Voice Toggle Only (All Design, Icon & API Controls Unified Inside Burger Menu) -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleVoiceNarration()" title="تشغيل أو كتم صوت الشرح"
+                class="frosted-panel w-9 h-9 rounded-xl flex items-center justify-center text-[#151413] hover:border-amber-500 transition">
+                <i id="voiceToggleIcon" class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. UNIFIED BURGER DRAWER (Design, Reset Default, Gemini API, Saved Boards & Messages)
+         ===================================================================== -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 z-40 bg-stone-900/45 backdrop-blur-xs"></div>
+    <aside id="appSidebar" class="fixed top-0 right-0 bottom-0 z-50 w-80 sm:w-96 bg-[#FFFDF9]/96 backdrop-blur-2xl border-l border-[#E7E0D6] shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="p-4 border-b border-[#E7E0D6] flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div id="sidebarLogoSlot" class="w-9 h-9 rounded-xl overflow-hidden shadow-xs flex items-center justify-center bg-[#151413]"></div>
+                <div>
+                    <h2 class="font-extrabold text-sm text-[#151413]">قائمة NoteHub الشاملة</h2>
+                    <p class="text-[10px] text-stone-500 font-semibold">التصميم، استعادة الافتراضي، API، والمحفوظات</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar(false)" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto clean-scroll p-3.5 space-y-4">
+            <!-- Big Prominent Button: Reset Design & Icon to Default -->
+            <button onclick="resetAllDesignToDefault()"
+                class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 active:scale-[0.99] text-white font-black text-sm shadow-lg flex items-center justify-center gap-2.5 transition">
+                <i class="fa-solid fa-rotate-left text-base"></i>
+                <span>استعادة التصميم والأيقونة الافتراضية</span>
+            </button>
+
+            <!-- Unified Menu Actions (Appearance Studio + Gemini API Settings) -->
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="openAppearanceModal(); toggleSidebar(false);"
+                    class="py-3 px-3 rounded-2xl bg-amber-50/90 hover:bg-amber-100/80 border border-amber-200/80 text-[#151413] text-xs font-extrabold flex flex-col items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-palette text-amber-600 text-base"></i>
+                    <span>تخصيص التصميم والأيقونة</span>
+                </button>
+                <button onclick="openApiKeyModal(); toggleSidebar(false);"
+                    class="py-3 px-3 rounded-2xl bg-stone-100/90 hover:bg-amber-50/80 border border-stone-200/80 text-[#151413] text-xs font-extrabold flex flex-col items-center justify-center gap-1.5 transition relative">
+                    <i class="fa-solid fa-key text-amber-600 text-base"></i>
+                    <span>إعدادات Gemini API</span>
+                    <span id="apiStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 absolute top-2 right-2"></span>
+                </button>
+            </div>
+
+            <!-- Saved Whiteboards -->
+            <div class="space-y-2 pt-2 border-t border-stone-200/80">
+                <div class="flex items-center justify-between px-1">
+                    <p class="text-xs font-extrabold text-[#151413] flex items-center gap-1.5">
+                        <i class="fa-solid fa-chalkboard-user text-amber-600"></i>
+                        <span>السبورات المحفوظة (<span id="savedBoardsCount">0</span>)</span>
+                    </p>
+                    <button onclick="clearSavedBoards()" class="text-[10px] font-bold text-rose-500 hover:underline">مسح</button>
+                </div>
+                <div id="savedBoardsList" class="space-y-2">
+                    <p class="text-[11px] text-stone-400 px-2 py-3 bg-stone-50 rounded-xl text-center">الدروس اللي بتترسم على السبورة بتظهر هنا</p>
+                </div>
+            </div>
+
+            <!-- Saved Messages & Explanations -->
+            <div class="space-y-2 pt-2 border-t border-stone-200/80">
+                <label class="block text-xs font-extrabold text-[#151413]">أيقونة التطبيق (ارفع صورة أو ضع رابط):</label>
+                <div class="flex items-center gap-2">
+                    <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0 transition">
+                        <input type="file" accept="image/*" class="hidden" onchange="handleAppIconUpload(event)">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>رفع أيقونة</span>
+                    </label>
+                    <input id="customAppIconUrlInput" type="url" placeholder="رابط صورة الأيقونة (PNG/JPG/SVG)..."
+                        class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold focus:outline-none">
+                    <button type="button" onclick="applyAppIconUrl()" class="px-3 py-2 rounded-xl bg-[#151413] text-white text-xs font-extrabold shrink-0">حفظ</button>
+                </div>
+                <button type="button" onclick="resetDefaultAppIcon()" class="text-[11px] font-bold text-stone-500 hover:underline">استعادة أيقونة NoteHub الأصلية</button>
+            </div>
+
+            <!-- Big Reset Everything to Default Design Button inside Appearance Modal -->
+            <div class="pt-3 border-t border-stone-200/80">
+                <button type="button" onclick="resetAllDesignToDefault()"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 active:scale-[0.99] text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-rotate-left text-base"></i>
+                    <span>إرجاع التصميم والخلفية والأيقونة للوضع الافتراضي</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         3. MAIN WORKSPACES (Smart Whiteboard, Books & Sources, Exam Forecast)
+         ===================================================================== -->
+    <main class="flex-1 relative w-full h-full overflow-hidden">
+
+        <!-- WORKSPACE 1: SMART WHITEBOARD -->
+        <section id="workspace-whiteboard" class="workspace-pane relative w-full h-full flex flex-col">
+            <!-- Top Floating Whiteboard Toolbar -->
+            <div class="px-3 sm:px-5 pt-2.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                <div class="frosted-panel px-2.5 py-1.5 rounded-2xl flex items-center gap-1.5 pointer-events-auto">
+                    <select id="boardFontSelector" onchange="changeBoardFont(this.value)" title="نوع خط السبورة"
+                        class="bg-stone-50 border border-stone-200/80 rounded-xl px-2 py-1 text-xs font-extrabold text-[#151413] focus:outline-none">
+                        <option value="'Cairo', 'Inter', sans-serif">خط Cairo (عصري)</option>
+                        <option value="'Tajawal', 'Cairo', sans-serif">خط Tajawal (واضح)</option>
+                        <option value="'Amiri', serif">خط Amiri (كلاسيكي)</option>
+                        <option value="'Caveat', cursive">خط Caveat (يد إنجليزي)</option>
+                    </select>
+
+                    <button onclick="cycleVoiceSpeed()" title="سرعة الصوت"
+                        class="px-2 py-1 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-black transition">
+                        <span id="voiceSpeedLabel">1.12x</span>
+                    </button>
+
+                    <button id="skipDrawBtn" onclick="finishBoardAnimationNow()" title="إكمال الرسم فوراً"
+                        class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">
+                        <i class="fa-solid fa-forward-step"></i>
+                        <span>أكمل فوراً</span>
+                    </button>
+                </div>
+
+                <div class="frosted-panel px-2.5 py-1.5 rounded-2xl flex items-center gap-1 pointer-events-auto">
+                    <button onclick="undoLastStep()" title="تراجع خطوة"
+                        class="w-8 h-8 rounded-xl hover:bg-stone-100 text-stone-700 flex items-center justify-center transition">
+                        <i class="fa-solid fa-rotate-left text-xs"></i>
+                    </button>
+                    <button onclick="replayBoardLesson()" title="إعادة شرح الدرس"
+                        class="w-8 h-8 rounded-xl hover:bg-stone-100 text-stone-700 flex items-center justify-center transition">
+                        <i class="fa-solid fa-play text-xs"></i>
+                    </button>
+                    <button onclick="manualSaveCurrentBoard()" title="حفظ في المحفوظات"
+                        class="w-8 h-8 rounded-xl hover:bg-amber-50 text-amber-700 flex items-center justify-center transition">
+                        <i class="fa-solid fa-bookmark text-xs"></i>
+                    </button>
+                    <button onclick="openSaveSheetModal('whiteboard')" title="تنزيل السبورة PNG"
+                        class="w-8 h-8 rounded-xl hover:bg-emerald-50 text-emerald-700 flex items-center justify-center transition">
+                        <i class="fa-solid fa-download text-xs"></i>
+                    </button>
+                    <button onclick="clearCanvasBoard()" title="مسح السبورة"
+                        class="w-8 h-8 rounded-xl hover:bg-rose-50 text-rose-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-eraser text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Whiteboard Canvas -->
+            <div class="relative flex-1 w-full h-full overflow-hidden">
+                <canvas id="boardCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Empty State Prompt -->
+                <div id="boardEmptyOverlay" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center pb-28">
+                    <div class="frosted-panel px-5 py-4 rounded-3xl max-w-md space-y-1.5">
+                        <p class="font-black text-sm sm:text-base text-[#151413]">سبورة NoteHub الذكية جاهزة</p>
+                        <p class="text-xs text-stone-500 font-semibold">اكتب سؤال أو درس، أو ارفع صورة مسألة، أو اختر كتاباً من كتبك وهشرحلك وأرسم خطوة بخطوة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Subtitle & Voice Equalizer Pill -->
+            <div class="px-3 sm:px-6 pb-2 z-20 flex justify-center pointer-events-none">
+                <div class="frosted-panel px-4 py-2 rounded-2xl max-w-2xl w-full flex items-center justify-between gap-3 pointer-events-auto">
+                    <div id="voiceEqualizer" class="flex items-center gap-0.5 h-5 shrink-0">
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                        <span class="eq-bar"></span>
+                    </div>
+                    <p id="liveSubtitleText" class="flex-1 text-xs sm:text-sm font-bold text-[#151413] truncate">
+                        اسألني أي سؤال أو ارفع صورة مسألة وهشرحها وأرسمها قدامك...
+                    </p>
+                    <button id="stopAudioBtn" onclick="stopSpeech()" title="إيقاف الصوت"
+                        class="hidden w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 items-center justify-center shrink-0">
+                        <i class="fa-solid fa-stop text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Floating Dock (Book Selector + Photo Chip + Input + Language + Voice + Send) -->
+            <div class="bottom-safe px-3 sm:px-6 z-20 flex flex-col items-center gap-1.5">
+                <div id="dockActiveBookBar" class="hidden frosted-panel px-3 py-1 rounded-xl flex items-center gap-2 text-xs font-extrabold">
+                    <i class="fa-solid fa-book-open text-amber-600"></i>
+                    <select id="dockBookSelector" onchange="selectActiveBook(this.value)"
+                        class="bg-transparent font-extrabold text-xs text-[#151413] focus:outline-none max-w-[220px] truncate">
+                        <option value="">كل الكتب المرفوعة</option>
+                    </select>
+                </div>
+
+                <div id="attachedPhotoChip" class="hidden frosted-panel px-3 py-1.5 rounded-2xl flex items-center gap-2 text-xs font-bold">
+                    <img id="attachedPhotoThumb" src="" alt="Attached" class="w-7 h-7 rounded-lg object-cover border border-stone-200">
+                    <span>صورة مرفقة</span>
+                    <button type="button" onclick="clearAttachedPhoto()" class="text-rose-500 hover:text-rose-700">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="handleBoardAskSubmit(event)" class="floating-dock w-full max-w-3xl rounded-3xl p-1.5 flex items-center gap-1.5">
+                    <label title="إرفاق صورة مسألة أو صفحة"
+                        class="w-10 h-10 rounded-2xl hover:bg-stone-100 text-stone-600 flex items-center justify-center cursor-pointer shrink-0 transition">
+                        <input type="file" accept="image/*" class="hidden" onchange="handlePhotoFileSelect(event)">
+                        <i class="fa-solid fa-camera text-sm"></i>
+                    </label>
+
+                    <button type="button" onclick="startVoiceDictation('boardQueryInput', true)" title="تحدث بالمايك"
+                        class="w-10 h-10 rounded-2xl hover:bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 transition">
+                        <i class="fa-solid fa-microphone text-sm"></i>
+                    </button>
+
+                    <input id="boardQueryInput" type="text" placeholder="اطلب شرح درس، مسألة، أو جزء من كتابك..."
+                        class="flex-1 bg-transparent px-2 py-2 text-xs sm:text-sm font-bold text-[#151413] focus:outline-none min-w-0">
+
+                    <button type="button" onclick="cycleLanguageMode()" title="تغيير لغة الشرح"
+                        class="px-2.5 py-2 rounded-2xl bg-stone-100 hover:bg-amber-50 text-[11px] font-black text-[#151413] shrink-0 transition">
+                        <span id="dockLangLabel">مصري + English</span>
+                    </button>
+
+                    <button id="boardSubmitBtn" type="submit"
+                        class="px-3.5 py-2.5 rounded-2xl bg-[#151413] hover:bg-stone-800 text-[#FAF8F5] text-xs font-black flex items-center gap-1.5 shrink-0 transition">
+                        <span>اشرح</span>
+                        <i class="fa-solid fa-arrow-up text-xs text-amber-400"></i>
+                    </button>
+                </form>
+
+                <!-- Mobile Quick Workspace Bar -->
+                <div class="flex md:hidden items-center justify-center gap-2 w-full pt-0.5">
+                    <button type="button" onclick="switchWorkspace('whiteboard')" class="nav-pill active px-3 py-1 rounded-xl text-[11px] font-extrabold">
+                        السبورة
+                    </button>
+                    <button type="button" onclick="switchWorkspace('books')" class="nav-pill px-3 py-1 rounded-xl text-[11px] font-extrabold bg-white/80 text-stone-700 flex items-center gap-1">
+                        <span>الكتب</span>
+                        <span id="mobileSourcePill" class="hidden px-1.5 rounded-full bg-amber-500 text-white text-[9px]">0</span>
+                    </button>
+                    <button type="button" onclick="switchWorkspace('exams')" class="nav-pill px-3 py-1 rounded-xl text-[11px] font-extrabold bg-white/80 text-stone-700">
+                        الامتحانات
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKSPACE 2: BOOKS & SOURCES -->
+        <section id="workspace-books" class="workspace-pane hidden w-full h-full overflow-y-auto clean-scroll p-4 sm:p-6">
+            <div class="max-w-4xl mx-auto space-y-5 pb-20">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-[#151413]">الكتب والمصادر المرفوعة</h2>
+                        <p class="text-xs text-stone-500 font-semibold">ارفع كتب PDF (نصية أو مصوّرة) أو ملفات نصية وتبقى محفوظة في المتصفح.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="linkedBooksBadge" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-900 text-xs font-extrabold">0 كتب</span>
+                        <button onclick="switchWorkspace('whiteboard')" class="px-3.5 py-2 rounded-xl bg-[#151413] text-[#FAF8F5] text-xs font-extrabold">
+                            العودة للسبورة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Card -->
+                <div class="frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="customSourceNameInput" type="text" placeholder="اسم الكتاب أو المصدر (اختياري)..."
+                            class="flex-1 px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs sm:text-sm font-bold focus:outline-none">
+                        <label class="px-4 py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-black cursor-pointer flex items-center justify-center gap-2 shrink-0 transition">
+                            <input type="file" multiple accept=".pdf,.txt,.md,image/*" class="hidden" onchange="handleBookUpload(event)">
+                            <i class="fa-solid fa-file-arrow-up"></i>
+                            <span>رفع كتاب أو مصدر</span>
+                        </label>
+                    </div>
+
+                    <div id="pdfIndexProgress" class="hidden space-y-1.5 pt-1">
+                        <div class="flex items-center justify-between text-xs font-bold text-stone-600">
+                            <span id="pdfIndexStatus">جاري الفهرسة...</span>
+                            <span id="pdfIndexPercent">0%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                            <div id="pdfIndexBar" class="h-full bg-amber-500 transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books List -->
+                <div class="frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-black text-[#151413]">المصادر المحفوظة (<span id="booksListCount">0</span>)</h3>
+                        <button onclick="clearBooksLibrary()" class="text-xs font-bold text-rose-500 hover:underline">حذف الكل</button>
+                    </div>
+                    <div id="booksLibraryList" class="space-y-2"></div>
+                </div>
+
+                <!-- Study Studio from Selected Book -->
+                <div class="frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="text-sm font-black text-[#151413]">استوديو مذاكرة الكتاب</h3>
+                        <select id="studioBookSelector" onchange="selectActiveBook(this.value)"
+                            class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-extrabold text-[#151413] focus:outline-none">
+                            <option value="">-- اختر الكتاب المراد المذاكرة منه --</option>
+                        </select>
+                    </div>
+
+                    <div id="bookChatHistory" class="space-y-2.5 max-h-80 overflow-y-auto clean-scroll p-1"></div>
+
+                    <form onsubmit="handleBookQuestion(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input id="bookChatInput" type="text" placeholder="مثال: اشرح لي Lesson 3 أو لخص الوحدة الأولى..."
+                            class="flex-1 px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs sm:text-sm font-bold focus:outline-none">
+                        <button type="button" onclick="explainSelectedBookLessonOnBoard()"
+                            class="px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-black flex items-center justify-center gap-1.5 shrink-0 transition">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            <span>ارسم على السبورة</span>
+                        </button>
+                        <button type="submit"
+                            class="px-4 py-2.5 rounded-2xl bg-[#151413] hover:bg-stone-800 text-[#FAF8F5] text-xs font-black flex items-center justify-center gap-1.5 shrink-0 transition">
+                            <i class="fa-solid fa-paper-plane text-amber-400"></i>
+                            <span>اسأل الكتاب</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKSPACE 3: EXAM FORECAST & FULL EXAM PAPER -->
+        <section id="workspace-exams" class="workspace-pane hidden w-full h-full overflow-y-auto clean-scroll p-4 sm:p-6">
+            <div class="max-w-5xl mx-auto space-y-5 pb-20">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-[#151413]">توقع الامتحانات وتوليد ورقة امتحان كاملة</h2>
+                        <p class="text-xs text-stone-500 font-semibold">ارفع امتحاناً قديماً واربطه بكتبك لتوليد ورقة امتحان مدرسية متكاملة قابلة للحفظ كصورة PNG.</p>
+                    </div>
+                    <button onclick="switchWorkspace('whiteboard')" class="px-3.5 py-2 rounded-xl bg-[#151413] text-[#FAF8F5] text-xs font-extrabold">
+                        العودة للسبورة
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- Left Controls -->
+                    <div class="lg:col-span-5 frosted-panel rounded-3xl p-4 sm:p-5 space-y-3">
+                        <input id="examSchoolName" type="text" placeholder="اسم المدرسة أو الإدارة التعليمية..."
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+                        <input id="targetExamTitle" type="text" placeholder="عنوان الامتحان (مثال: امتحان شهر نوفمبر)..."
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+                        <input id="examSubjectGrade" type="text" placeholder="المادة والصف (مثال: العلوم - الصف الأول الإعدادي)..."
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <input id="examDurationInput" type="text" placeholder="الزمن (مثال: ساعة ونصف)"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+                            <input id="examTotalMarksInput" type="text" placeholder="الدرجة (مثال: ٣٠ درجة)"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+                        </div>
+
+                        <input id="examSyllabusStrategy" type="text" placeholder="الدروس أو الوحدات المقررة في الامتحان..."
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer flex items-center gap-1.5">
+                                <input type="file" multiple accept=".pdf,.txt,image/*" class="hidden" onchange="handlePastExamUpload(event)">
+                                <i class="fa-solid fa-file-import"></i>
+                                <span>رفع امتحان قديم</span>
+                            </label>
+                            <button type="button" onclick="clearPastExamAttachments()" class="text-xs font-bold text-rose-500 hover:underline">مسح المرفقات</button>
+                        </div>
+
+                        <div id="pastExamFilesChip" class="hidden px-3 py-2 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold">
+                            <span id="pastExamFilesLabel"></span>
+                        </div>
+
+                        <textarea id="pastExamQuestionsText" rows="3" placeholder="الصق أسئلة أو ملاحظات من امتحان سابق (أكتوبر / نوفمبر)..."
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-200 text-xs font-semibold focus:outline-none"></textarea>
+
+                        <button id="runPredictionBtn" type="button" onclick="runExamPrediction()"
+                            class="w-full py-3 px-4 rounded-2xl bg-[#151413] hover:bg-stone-800 text-[#FAF8F5] text-xs sm:text-sm font-black flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                            <span>توليد ورقة الامتحان المدرسية كاملة</span>
+                        </button>
+
+                        <div class="p-3 rounded-2xl bg-white/80 border border-stone-200/80 space-y-1">
+                            <p class="text-[11px] font-black text-amber-800">نموذج الإجابة والاستراتيجية:</p>
+                            <pre id="examForecastOutput" class="text-xs text-stone-700 whitespace-pre-wrap font-cairo leading-relaxed">اضغط على زر التوليد لعرض الورقة ونموذج الإجابة هنا.</pre>
+                        </div>
+                    </div>
+
+                    <!-- Right Full Exam Sheet Canvas -->
+                    <div class="lg:col-span-7 frosted-panel rounded-3xl p-4 sm:p-5 space-y-3 flex flex-col">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-black text-[#151413]">معاينة ورقة الامتحان المدرسية</span>
+                            <button type="button" onclick="openSaveSheetModal('exam')"
+                                class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-download"></i>
+                                <span>حفظ صورة الامتحان PNG</span>
+                            </button>
+                        </div>
+                        <div class="w-full overflow-x-auto rounded-2xl border border-stone-200 bg-stone-100 p-2 flex justify-center">
+                            <canvas id="examSheetCanvas" class="max-w-full h-auto rounded-xl shadow-md bg-white"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         4. MODALS (Gemini API Key, Appearance Studio, Save Image Modal)
+         ===================================================================== -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="frosted-panel rounded-3xl max-w-md w-full p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-[#151413]">إعدادات Gemini API</h3>
+                <button onclick="closeApiKeyModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-stone-500 font-semibold leading-relaxed">
+                التطبيق يعمل تلقائياً بالمفتاح المدمج، ويمكنك إدخال مفتاح Gemini API خاص بك لتخزينه محلياً في متصفحك.
+            </p>
+            <input id="geminiApiKeyInput" type="password" placeholder="أدخل مفتاح Gemini API هنا..."
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold">
+                    استعادة المدمج
+                </button>
+                <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-[#151413] text-[#FAF8F5] text-xs font-black">
+                    حفظ المفتاح
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="appearanceModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="frosted-panel rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto clean-scroll p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-[#151413]">تخصيص التصميم والخلفية والأيقونة</h3>
+                <button onclick="closeAppearanceModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Theme Mode -->
+            <div class="space-y-2">
+                <p class="text-xs font-extrabold text-[#151413]">وضع الإضاءة:</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-theme-opt="light" onclick="setThemeMode('light')"
+                        class="theme-opt-btn py-2 px-3 rounded-xl border border-stone-200 text-xs font-extrabold">نهاري</button>
+                    <button type="button" data-theme-opt="dark" onclick="setThemeMode('dark')"
+                        class="theme-opt-btn py-2 px-3 rounded-xl border border-stone-200 text-xs font-extrabold">ليلي</button>
+                    <button type="button" data-theme-opt="system" onclick="setThemeMode('system')"
+                        class="theme-opt-btn py-2 px-3 rounded-xl border border-stone-200 text-xs font-extrabold">حسب الجهاز</button>
+                </div>
+            </div>
+
+            <!-- Accent Color -->
+            <div class="space-y-2">
+                <p class="text-xs font-extrabold text-[#151413]">اللون المميز:</p>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="setAccentColor('#D97706')" class="w-7 h-7 rounded-full bg-amber-600 border-2 border-white shadow"></button>
+                    <button type="button" onclick="setAccentColor('#2563EB')" class="w-7 h-7 rounded-full bg-blue-600 border-2 border-white shadow"></button>
+                    <button type="button" onclick="setAccentColor('#059669')" class="w-7 h-7 rounded-full bg-emerald-600 border-2 border-white shadow"></button>
+                    <button type="button" onclick="setAccentColor('#E11D48')" class="w-7 h-7 rounded-full bg-rose-600 border-2 border-white shadow"></button>
+                    <input id="customAccentInput" type="color" value="#D97706" onchange="setAccentColor(this.value)" class="w-8 h-8 rounded-lg cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Wallpaper Presets & Custom Wallpaper -->
+            <div class="space-y-2">
+                <p class="text-xs font-extrabold text-[#151413]">خلفية السبورة:</p>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="setWallpaperPreset('dots')" class="py-2 rounded-xl bg-stone-100 text-[11px] font-extrabold">نقاط</button>
+                    <button type="button" onclick="setWallpaperPreset('grid')" class="py-2 rounded-xl bg-stone-100 text-[11px] font-extrabold">شبكة</button>
+                    <button type="button" onclick="setWallpaperPreset('lined')" class="py-2 rounded-xl bg-stone-100 text-[11px] font-extrabold">مسطر</button>
+                    <button type="button" onclick="setWallpaperPreset('chalk')" class="py-2 rounded-xl bg-emerald-950 text-emerald-100 text-[11px] font-extrabold">سبورة خضراء</button>
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0">
+                        <input type="file" accept="image/*" class="hidden" onchange="handleWallpaperUpload(event)">
+                        <i class="fa-solid fa-image"></i>
+                        <span>رفع خلفية</span>
+                    </label>
+                    <input id="wallpaperUrlInput" type="url" placeholder="أو ضع رابط صورة للخلفية..."
+                        class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold focus:outline-none">
+                    <button type="button" onclick="applyWallpaperUrl()" class="px-3 py-2 rounded-xl bg-[#151413] text-white text-xs font-extrabold">تطبيق</button>
+                    <button type="button" onclick="clearCustomWallpaper()" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold">إزالة</button>
+                </div>
+            </div>
+
+            <!-- Custom App Icon -->
+            <div class="space-y-2">
+                <label class="block text-xs font-extrabold text-[#151413]">أيقونة التطبيق (ارفع صورة أو ضع رابط):</label>
+                <div class="flex items-center gap-2">
+                    <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shrink-0 transition">
+                        <input type="file" accept="image/*" class="hidden" onchange="handleAppIconUpload(event)">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>رفع أيقونة</span>
+                    </label>
+                    <input id="customAppIconUrlInput" type="url" placeholder="رابط صورة الأيقونة (PNG/JPG/SVG)..."
+                        class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs font-bold focus:outline-none">
+                    <button type="button" onclick="applyAppIconUrl()" class="px-3 py-2 rounded-xl bg-[#151413] text-white text-xs font-extrabold shrink-0">حفظ</button>
+                </div>
+                <button type="button" onclick="resetDefaultAppIcon()" class="text-[11px] font-bold text-stone-500 hover:underline">استعادة أيقونة NoteHub الأصلية</button>
+            </div>
+
+            <!-- Big Reset Everything to Default Design Button inside Appearance Modal -->
+            <div class="pt-3 border-t border-stone-200/80">
+                <button type="button" onclick="resetAllDesignToDefault()"
+                    class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 active:scale-[0.99] text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-rotate-left text-base"></i>
+                    <span>إرجاع التصميم والخلفية والأيقونة للوضع الافتراضي</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="saveSheetModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="frosted-panel rounded-3xl max-w-md w-full p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 id="saveModalTitle" class="text-sm font-black text-[#151413]">حفظ الصورة</h3>
+                    <p id="saveModalSubtitle" class="text-[11px] text-stone-500 font-semibold"></p>
+                </div>
+                <button onclick="closeSaveSheetModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <img id="savePreviewImg" src="" alt="Preview" class="w-full max-h-56 object-contain rounded-2xl border border-stone-200 bg-white">
+            <input id="saveFileNameInput" type="text" placeholder="اسم الملف..."
+                class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-stone-200 text-xs font-bold focus:outline-none">
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeSaveSheetModal()" class="px-3.5 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold">إلغاء</button>
+                <button type="button" onclick="confirmDownloadImage()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black">تنزيل PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast -->
+    <div id="toastBar" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-[#151413]/95 text-[#FAF8F5] px-4 py-2 rounded-2xl text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i id="toastBarIcon" class="fa-solid fa-pen-nib text-amber-400"></i>
+        <span id="toastBarMsg">NoteHub</span>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. BRAND ASSETS, EMBEDDED GEMINI API & PERSISTENT INDEXEDDB STORAGE
+           ===================================================================== */
+        const EMBEDDED_API_KEY = "AQ.Ab8RN6IRigqTght7R7ohHVAsrAaxKPcbFZamcGf3gGxerz9gcQ";
+        const GEMINI_MODELS_CHAIN = [
+            "gemini-3.8-flash",
+            "gemini-3.0-flash",
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-flash-latest"
+        ];
+        const STORAGE_KEY_API = "notehub_gemini_custom_key_v3";
+        const STORAGE_KEY_APPEARANCE = "notehub_appearance_v1";
+        const DB_NAME = "NoteHubPersistentDB";
+        const DB_VERSION = 2;
+
+        function openNoteHubDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error("IndexedDB not supported"));
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains("books")) {
+                        db.createObjectStore("books", { keyPath: "id" });
+                    }
+                    if (!db.objectStoreNames.contains("boards")) {
+                        db.createObjectStore("boards", { keyPath: "id" });
+                    }
+                    if (!db.objectStoreNames.contains("messages")) {
+                        db.createObjectStore("messages", { keyPath: "id" });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function dbPutItem(storeName, item) {
+            try {
+                const db = await openNoteHubDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(storeName, "readwrite");
+                    tx.objectStore(storeName).put(item);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) { console.warn("DB Save skipped:", e); }
+        }
+
+        async function dbDeleteItem(storeName, id) {
+            try {
+                const db = await openNoteHubDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(storeName, "readwrite");
+                    tx.objectStore(storeName).delete(id);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {}
+        }
+
+        async function dbClearStore(storeName) {
+            try {
+                const db = await openNoteHubDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(storeName, "readwrite");
+                    tx.objectStore(storeName).clear();
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => reject(tx.error);
+                });
+            } catch (e) {}
+        }
+
+        async function dbGetAllItems(storeName) {
+            try {
+                const db = await openNoteHubDB();
+                return new Promise((resolve, reject) => {
+                    const tx = db.transaction(storeName, "readonly");
+                    const req = tx.objectStore(storeName).getAll();
+                    req.onsuccess = () => resolve(req.result || []);
+                    req.onerror = () => reject(req.error);
+                });
+            } catch (e) { return []; }
+        }
+
+        if (window.NOTEHUB_ICON_SVG) {
+            ["headerLogoSlot", "sidebarLogoSlot"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = window.NOTEHUB_ICON_SVG;
+            });
+        }
+
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
+        function getActiveApiKey() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_API);
+                if (saved && saved.trim()) return saved.trim();
+            } catch (e) {}
+            return EMBEDDED_API_KEY;
+        }
+
+        function updateApiStatusBadge() {
+            const dot = document.getElementById("apiStatusDot");
+            if (!dot) return;
+            const key = getActiveApiKey();
+            dot.className = `w-2 h-2 rounded-full absolute top-1.5 right-1.5 ${key ? "bg-emerald-500" : "bg-rose-500"}`;
+        }
+
+        function openApiKeyModal() {
+            try {
+                document.getElementById("geminiApiKeyInput").value = localStorage.getItem(STORAGE_KEY_API) || "";
+            } catch (e) {
+                document.getElementById("geminiApiKeyInput").value = "";
+            }
+            document.getElementById("apiKeyModal").classList.remove("hidden");
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById("apiKeyModal").classList.add("hidden");
+        }
+
+        function saveGeminiApiKey() {
+            const val = document.getElementById("geminiApiKeyInput").value.trim();
+            try {
+                if (val) localStorage.setItem(STORAGE_KEY_API, val);
+                else localStorage.removeItem(STORAGE_KEY_API);
+            } catch (e) {}
+            updateApiStatusBadge();
+            closeApiKeyModal();
+            notifyToast(val ? "تم حفظ المفتاح المخصص" : "تم تفعيل المفتاح المدمج", "fa-check");
+        }
+
+        function clearGeminiApiKey() {
+            document.getElementById("geminiApiKeyInput").value = "";
+            try { localStorage.removeItem(STORAGE_KEY_API); } catch (e) {}
+            updateApiStatusBadge();
+            closeApiKeyModal();
+            notifyToast("تمت استعادة المفتاح المدمج", "fa-check");
+        }
+
+        updateApiStatusBadge();
+
+        // Single Unified Language Cycle in Bottom Dock
+        const LANG_MODES = [
+            {
+                id: "mix",
+                label: "مصري + English",
+                speechLang: "ar-EG",
+                promptRule: "Explain warmly in natural Egyptian Arabic dialect mixed smoothly with clear English academic terms. Keep diagram box labels crisp and legible."
+            },
+            {
+                id: "egyptian",
+                label: "مصري صرف",
+                speechLang: "ar-EG",
+                promptRule: "Explain clearly and naturally in Egyptian Arabic dialect with clean Arabic labels."
+            },
+            {
+                id: "english",
+                label: "English",
+                speechLang: "en-US",
+                promptRule: "Explain clearly and warmly in English like a private tutor, with crisp labels and equations."
+            }
+        ];
+
+        let langIdx = 0;
+        let voiceEnabled = true;
+        let voiceRateOptions = [1.0, 1.12, 1.25];
+        let voiceRateIdx = 1; // Smooth natural 1.12x default
+        let isDrawingLesson = false;
+        let skipAnimationRequested = false;
+        let activeLesson = null;
+        let renderedStepsCount = 0;
+        let drawAbortToken = null;
+        let currentSpeechRunId = 0;
+
+        let attachedPhotoBase64 = null;
+        let attachedPhotoMime = null;
+
+        let booksLibrary = []; // { id, title, pages, text, pdfBuffer, pageImages, isScanned }
+        let selectedBookId = "";
+        let boardFontFamily = "'Cairo', 'Inter', sans-serif";
+        let activeElementProgress = 1; // 0..1 stroke/typewriter reveal for current step
+        let savedBoards = [];  // { id, title, date, previewImg, lesson }
+        let savedMessages = []; // { id, question, answer, sourceTitle, date }
+        let appearanceState = {
+            themeMode: "system", // "light" | "dark" | "system"
+            accentColor: "#D97706",
+            wallpaperPreset: "dots", // "dots" | "grid" | "lined" | "chalk"
+            wallpaperImage: "", // DataURL or URL
+            customIcon: "" // DataURL or URL
+        };
+        let loadedWallpaperImgObj = null;
+        let lastExamForecastText = "";
+        let lastExamQuestionsList = [];
+        let structuredExamPaper = null;
+        let pastExamAttachments = []; // { mimeType, data, name }
+        let saveModalTargetKind = "whiteboard";
+
+        /* =====================================================================
+           APPEARANCE, THEME, WALLPAPER & CUSTOM ICON ENGINE
+           ===================================================================== */
+        function loadAppearancePreferences() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_APPEARANCE);
+                if (raw) {
+                    appearanceState = { ...appearanceState, ...JSON.parse(raw) };
+                }
+            } catch (_) {}
+            applyAppearancePreferences(false);
+        }
+
+        function saveAppearancePreferences() {
+            try {
+                localStorage.setItem(STORAGE_KEY_APPEARANCE, JSON.stringify(appearanceState));
+            } catch (_) {}
+        }
+
+        function isDarkEffective() {
+            if (appearanceState.themeMode === "dark") return true;
+            if (appearanceState.themeMode === "light") return false;
+            return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+
+        function applyAppearancePreferences(redraw = true) {
+            const dark = isDarkEffective();
+            document.documentElement.classList.toggle("dark-theme", dark);
+            document.documentElement.style.setProperty("--amber-warm", appearanceState.accentColor || "#D97706");
+
+            // Update quick theme icon
+            const qIcon = document.getElementById("quickThemeIcon");
+            if (qIcon) {
+                if (appearanceState.themeMode === "dark") qIcon.className = "fa-solid fa-moon text-xs sm:text-sm text-indigo-400";
+                else if (appearanceState.themeMode === "light") qIcon.className = "fa-solid fa-sun text-xs sm:text-sm text-amber-500";
+                else qIcon.className = "fa-solid fa-circle-half-stroke text-xs sm:text-sm text-emerald-500";
+            }
+
+            // Highlight active theme button inside modal
+            document.querySelectorAll(".theme-opt-btn").forEach(btn => {
+                const active = btn.dataset.themeOpt === appearanceState.themeMode;
+                btn.classList.toggle("border-amber-500", active);
+                btn.classList.toggle("bg-amber-50", active);
+            });
+
+            // Apply custom or default App Icon
+            renderAppLogoSlots();
+
+            // Load wallpaper image if set
+            if (appearanceState.wallpaperImage) {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = () => {
+                    loadedWallpaperImgObj = img;
+                    if (redraw) redrawBoardScene();
+                };
+                img.onerror = () => {
+                    loadedWallpaperImgObj = null;
+                };
+                img.src = appearanceState.wallpaperImage;
+            } else {
+                loadedWallpaperImgObj = null;
+            }
+
+            if (redraw) redrawBoardScene();
+        }
+
+        function renderAppLogoSlots() {
+            const customSrc = appearanceState.customIcon;
+            ["headerLogoSlot", "sidebarLogoSlot"].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (customSrc) {
+                    el.innerHTML = `<img src="${customSrc}" alt="App Icon" class="w-full h-full object-cover">`;
+                } else if (window.NOTEHUB_ICON_SVG) {
+                    el.innerHTML = window.NOTEHUB_ICON_SVG;
+                }
+            });
+
+            if (customSrc) {
+                let favicon = document.querySelector('link[rel="icon"]');
+                if (favicon) favicon.href = customSrc;
+            } else if (window.NOTEHUB_ICON_SVG) {
+                let favicon = document.querySelector('link[rel="icon"]');
+                if (favicon) {
+                    favicon.type = "image/svg+xml";
+                    favicon.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.NOTEHUB_ICON_SVG);
+                }
+            }
+        }
+
+        function resetAllDesignToDefault() {
+            appearanceState = {
+                themeMode: "system",
+                accentColor: "#D97706",
+                wallpaperPreset: "dots",
+                wallpaperImage: "",
+                customIcon: ""
+            };
+            loadedWallpaperImgObj = null;
+            boardFontFamily = "'Cairo', 'Inter', sans-serif";
+            const fontSel = document.getElementById("boardFontSelector");
+            if (fontSel) fontSel.value = boardFontFamily;
+            const customColorInp = document.getElementById("customAccentInput");
+            if (customColorInp) customColorInp.value = "#D97706";
+            const wpUrlInp = document.getElementById("wallpaperUrlInput");
+            if (wpUrlInp) wpUrlInp.value = "";
+            const iconUrlInp = document.getElementById("customAppIconUrlInput");
+            if (iconUrlInp) iconUrlInp.value = "";
+
+            saveAppearancePreferences();
+            applyAppearancePreferences(true);
+            notifyToast("تمت استعادة التصميم والأيقونة الافتراضية بنجاح!", "fa-rotate-left");
+        }
+
+        function openAppearanceModal() {
+            document.getElementById("wallpaperUrlInput").value = appearanceState.wallpaperImage?.startsWith("http") ? appearanceState.wallpaperImage : "";
+            document.getElementById("customAppIconUrlInput").value = appearanceState.customIcon?.startsWith("http") ? appearanceState.customIcon : "";
+            document.getElementById("appearanceModal").classList.remove("hidden");
+        }
+
+        function closeAppearanceModal() {
+            document.getElementById("appearanceModal").classList.add("hidden");
+        }
+
+        function setThemeMode(mode) {
+            appearanceState.themeMode = mode;
+            saveAppearancePreferences();
+            applyAppearancePreferences(true);
+            const names = { light: "الوضع النهاري", dark: "الوضع الليلي", system: "تلقائي حسب الجهاز" };
+            notifyToast(`المظهر: ${names[mode]}`, "fa-circle-half-stroke");
+        }
+
+        function cycleThemeMode() {
+            const order = ["system", "light", "dark"];
+            const next = order[(order.indexOf(appearanceState.themeMode) + 1) % order.length];
+            setThemeMode(next);
+        }
+
+        function setAccentColor(hex) {
+            appearanceState.accentColor = hex;
+            saveAppearancePreferences();
+            applyAppearancePreferences(true);
+            notifyToast("تم تحديث اللون المميز", "fa-palette");
+        }
+
+        function setWallpaperPreset(preset) {
+            appearanceState.wallpaperPreset = preset;
+            appearanceState.wallpaperImage = "";
+            loadedWallpaperImgObj = null;
+            saveAppearancePreferences();
+            applyAppearancePreferences(true);
+            notifyToast("تم تغيير خلفية السبورة", "fa-image");
+        }
+
+        function handleWallpaperUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                appearanceState.wallpaperImage = ev.target.result;
+                saveAppearancePreferences();
+                applyAppearancePreferences(true);
+                notifyToast("تم تعيين صورة الخلفية", "fa-image");
+            };
+            reader.readAsDataURL(file);
+            e.target.value = "";
+        }
+
+        function applyWallpaperUrl() {
+            const url = document.getElementById("wallpaperUrlInput").value.trim();
+            if (!url) return;
+            appearanceState.wallpaperImage = url;
+            saveAppearancePreferences();
+            applyAppearancePreferences(true);
+            notifyToast("تم تطبيق رابط الخلفية", "fa-link");
+        }
+
+        function clearCustomWallpaper() {
+            appearanceState.wallpaperImage = "";
+            loadedWallpaperImgObj = null;
+            saveAppearancePreferences();
+            applyAppearancePreferences(true);
+            notifyToast("تمت إزالة الخلفية المخصصة", "fa-check");
+        }
+
+        function handleAppIconUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                appearanceState.customIcon = ev.target.result;
+                saveAppearancePreferences();
+                renderAppLogoSlots();
+                notifyToast("تم تغيير أيقونة التطبيق", "fa-sparkles");
+            };
+            reader.readAsDataURL(file);
+            e.target.value = "";
+        }
+
+        function applyAppIconUrl() {
+            const url = document.getElementById("customAppIconUrlInput").value.trim();
+            if (!url) return;
+            appearanceState.customIcon = url;
+            saveAppearancePreferences();
+            renderAppLogoSlots();
+            notifyToast("تم حفظ أيقونة التطبيق الجديدة", "fa-check");
+        }
+
+        function resetDefaultAppIcon() {
+            appearanceState.customIcon = "";
+            saveAppearancePreferences();
+            renderAppLogoSlots();
+            notifyToast("تمت استعادة الأيقونة الأصلية", "fa-rotate-left");
+        }
+
+        if (window.matchMedia) {
+            window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+                if (appearanceState.themeMode === "system") applyAppearancePreferences(true);
+            });
+        }
+
+        async function hydratePersistentData() {
+            const [storedBooks, storedBoards, storedMessages] = await Promise.all([
+                dbGetAllItems("books"),
+                dbGetAllItems("boards"),
+                dbGetAllItems("messages")
+            ]);
+
+            if (storedBooks && storedBooks.length > 0) {
+                booksLibrary = storedBooks;
+                selectedBookId = String(booksLibrary[0].id);
+                refreshBooksUI();
+            }
+
+            if (storedBoards && storedBoards.length > 0) {
+                savedBoards = storedBoards.sort((a, b) => b.id - a.id).slice(0, 25);
+                renderSavedBoardsList();
+            }
+
+            if (storedMessages && storedMessages.length > 0) {
+                savedMessages = storedMessages.sort((a, b) => b.id - a.id).slice(0, 40);
+                renderSavedMessagesList();
+            }
+        }
+
+        function cycleVoiceSpeed() {
+            voiceRateIdx = (voiceRateIdx + 1) % voiceRateOptions.length;
+            const rate = voiceRateOptions[voiceRateIdx];
+            const lbl = document.getElementById("voiceSpeedLabel");
+            if (lbl) lbl.textContent = `${rate}x`;
+            notifyToast(`سرعة الصوت: ${rate}x`, "fa-gauge-high");
+        }
+
+        function finishBoardAnimationNow() {
+            skipAnimationRequested = true;
+            if (activeLesson?.steps) {
+                renderedStepsCount = activeLesson.steps.length;
+                activeElementProgress = 1;
+                stylusPos = null;
+                redrawBoardScene();
+            }
+            document.getElementById("skipDrawBtn")?.classList.add("hidden");
+        }
+
+        function changeBoardFont(fontVal) {
+            boardFontFamily = fontVal || "'Cairo', 'Inter', sans-serif";
+            redrawBoardScene();
+            notifyToast("تم تغيير خط السبورة", "fa-font");
+        }
+
+        function selectActiveBook(bookId) {
+            selectedBookId = String(bookId || "");
+            const dockSel = document.getElementById("dockBookSelector");
+            const studioSel = document.getElementById("studioBookSelector");
+            if (dockSel) dockSel.value = selectedBookId;
+            if (studioSel) studioSel.value = selectedBookId;
+
+            const chosen = booksLibrary.find(b => String(b.id) === selectedBookId);
+            if (chosen) {
+                notifyToast(`الكتاب النشط: ${chosen.title}`, "fa-book-open");
+            }
+        }
+
+        function switchWorkspace(wsName) {
+            document.querySelectorAll(".workspace-pane").forEach(p => p.classList.add("hidden"));
+            const target = document.getElementById(`workspace-${wsName}`);
+            if (target) target.classList.remove("hidden");
+
+            document.querySelectorAll(".nav-pill").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.ws === wsName);
+            });
+
+            if (wsName === "whiteboard") {
+                resizeCanvasToContainer();
+                redrawBoardScene();
+            } else if (wsName === "exams") {
+                resizeExamCanvas();
+                renderExamSheetCanvas();
+            }
+        }
+
+        function toggleSidebar(forceState) {
+            const sidebar = document.getElementById("appSidebar");
+            const backdrop = document.getElementById("sidebarBackdrop");
+            if (!sidebar || !backdrop) return;
+            const isCurrentlyOpen = !sidebar.classList.contains("translate-x-full");
+            const shouldOpen = typeof forceState === "boolean" ? forceState : !isCurrentlyOpen;
+            sidebar.classList.toggle("translate-x-full", !shouldOpen);
+            backdrop.classList.toggle("hidden", !shouldOpen);
+        }
+
+        function cycleLanguageMode() {
+            langIdx = (langIdx + 1) % LANG_MODES.length;
+            const mode = LANG_MODES[langIdx];
+            const labelEl = document.getElementById("dockLangLabel");
+            if (labelEl) labelEl.textContent = mode.label;
+            notifyToast(`لغة الشرح: ${mode.label}`, "fa-language");
+        }
+
+        let toastTimeout = null;
+        function notifyToast(msg, icon = "fa-pen-nib") {
+            const bar = document.getElementById("toastBar");
+            document.getElementById("toastBarMsg").textContent = msg;
+            document.getElementById("toastBarIcon").className = `fa-solid ${icon} text-amber-400`;
+            bar.classList.remove("opacity-0", "-translate-y-2");
+            bar.classList.add("opacity-100", "translate-y-0");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                bar.classList.add("opacity-0", "-translate-y-2");
+                bar.classList.remove("opacity-100", "translate-y-0");
+            }, 2600);
+        }
+
+        /* =====================================================================
+           2. MARKER SOUND & SPEECH SYNTHESIS / RECOGNITION
+           ===================================================================== */
+        let sfxCtx = null;
+        function playMarkerTick() {
+            try {
+                if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (sfxCtx.state === "suspended") sfxCtx.resume();
+                const now = sfxCtx.currentTime;
+                const osc = sfxCtx.createOscillator();
+                const gain = sfxCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(540, now);
+                osc.frequency.exponentialRampToValueAtTime(790, now + 0.045);
+                gain.gain.setValueAtTime(0.03, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                osc.connect(gain);
+                gain.connect(sfxCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.055);
+            } catch (e) {}
+        }
+
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let speechRecognizer = null;
+        let dictationTargetId = "boardQueryInput";
+        let autoSubmitAfterVoice = false;
+
+        if (SpeechRec) {
+            speechRecognizer = new SpeechRec();
+            speechRecognizer.interimResults = true;
+            speechRecognizer.continuous = false;
+
+            speechRecognizer.onstart = () => {
+                notifyToast("اتكلم دلوقتي...", "fa-microphone");
+            };
+
+            speechRecognizer.onresult = (e) => {
+                let transcript = "";
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    transcript += e.results[i][0].transcript;
+                }
+                const inp = document.getElementById(dictationTargetId);
+                if (inp) inp.value = transcript;
+            };
+
+            speechRecognizer.onend = () => {
+                if (autoSubmitAfterVoice) {
+                    const inp = document.getElementById(dictationTargetId);
+                    const val = inp?.value.trim();
+                    if (val) {
+                        inp.value = "";
+                        runSmartWhiteboardLesson(val);
+                    }
+                }
+            };
+        }
+
+        function startVoiceDictation(inputId, autoSubmit = false) {
+            if (!speechRecognizer) {
+                return notifyToast("اكتب سؤالك هنا", "fa-keyboard");
+            }
+            stopSpeech();
+            dictationTargetId = inputId;
+            autoSubmitAfterVoice = autoSubmit;
+            speechRecognizer.lang = LANG_MODES[langIdx].speechLang;
+            try { speechRecognizer.start(); } catch (e) {}
+        }
+
+        const speechSynth = window.speechSynthesis;
+        let cachedVoices = [];
+        function refreshVoiceList() {
+            if (!speechSynth) return;
+            cachedVoices = speechSynth.getVoices() || [];
+        }
+        if (speechSynth) {
+            refreshVoiceList();
+            speechSynth.onvoiceschanged = refreshVoiceList;
+        }
+
+        function pickBestVoice(isArabic) {
+            if (!cachedVoices.length) refreshVoiceList();
+            const langPrefix = isArabic ? "ar" : "en";
+            const candidates = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(langPrefix));
+            if (!candidates.length) return null;
+
+            // Prioritize natural/neural/Google/Microsoft voices over robotic fallback voices
+            const qualityRank = (v) => {
+                const name = (v.name || "").toLowerCase();
+                let score = 0;
+                if (name.includes("natural") || name.includes("neural") || name.includes("online")) score += 50;
+                if (name.includes("google")) score += 40;
+                if (name.includes("microsoft") || name.includes("siri") || name.includes("enhanced")) score += 30;
+                if (isArabic && (v.lang.includes("EG") || v.lang.includes("SA"))) score += 15;
+                if (!isArabic && v.lang.includes("US")) score += 10;
+                return score;
+            };
+
+            candidates.sort((a, b) => qualityRank(b) - qualityRank(a));
+            return candidates[0];
+        }
+
+        function splitBilingualSegments(text) {
+            // Clean markdown & split by sentence boundaries, keeping Arabic and English phrases fluid
+            const cleaned = text
+                .replace(/[*#_`~•]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+            if (!cleaned) return [];
+
+            // Split on natural punctuation pauses only (not every single word)
+            const rawSentences = cleaned.split(/(?<=[.!?؟،؛])\s+/).filter(Boolean);
+            const segments = [];
+
+            for (const sentence of rawSentences) {
+                // Split long bilingual switches cleanly only when a full English phrase of 2+ words appears inside Arabic
+                const parts = sentence.split(/([A-Za-z][A-Za-z0-9\s\-\/\(\)]{4,}[A-Za-z0-9\)])/g).filter(s => s && s.trim());
+                for (const part of parts) {
+                    const trimmed = part.trim();
+                    if (!trimmed) continue;
+                    const arChars = (trimmed.match(/[\u0600-\u06FF]/g) || []).length;
+                    const enChars = (trimmed.match(/[A-Za-z]/g) || []).length;
+                    const isArabic = arChars >= enChars;
+                    segments.push({ text: trimmed, isArabic });
+                }
+            }
+            return segments;
+        }
+
+        function toggleVoiceNarration() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById("voiceToggleIcon");
+            if (voiceEnabled) {
+                icon.className = "fa-solid fa-volume-high text-xs sm:text-sm";
+                notifyToast("تم تشغيل الصوت");
+            } else {
+                stopSpeech();
+                icon.className = "fa-solid fa-volume-xmark text-xs sm:text-sm text-stone-400";
+                notifyToast("تم كتم الصوت");
+            }
+        }
+
+        function stopSpeech() {
+            currentSpeechRunId++;
+            if (speechSynth) speechSynth.cancel();
+            document.getElementById("voiceEqualizer")?.classList.remove("speaking");
+            document.getElementById("stopAudioBtn")?.classList.add("hidden");
+        }
+
+        function speakSingleUtterance(seg, runId) {
+            return new Promise((resolve) => {
+                if (!voiceEnabled || !speechSynth || runId !== currentSpeechRunId) {
+                    return resolve();
+                }
+                const utter = new SpeechSynthesisUtterance(seg.text);
+                utter.lang = seg.isArabic ? "ar-EG" : "en-US";
+                const bestVoice = pickBestVoice(seg.isArabic);
+                if (bestVoice) utter.voice = bestVoice;
+
+                const baseRate = voiceRateOptions[voiceRateIdx] || 1.12;
+                utter.rate = seg.isArabic ? baseRate : Math.min(1.3, baseRate * 0.96);
+                utter.pitch = 1.02;
+
+                utter.onend = () => resolve();
+                utter.onerror = () => resolve();
+                speechSynth.speak(utter);
+            });
+        }
+
+        async function speakNarratedLine(text, interruptCurrent = false) {
+            if (!voiceEnabled || !speechSynth || !text) {
+                await new Promise(r => setTimeout(r, 220));
+                return;
+            }
+
+            if (interruptCurrent) {
+                currentSpeechRunId++;
+                speechSynth.cancel();
+            }
+            const runId = currentSpeechRunId;
+            const segments = splitBilingualSegments(text);
+            if (!segments.length) return;
+
+            document.getElementById("voiceEqualizer")?.classList.add("speaking");
+            document.getElementById("stopAudioBtn")?.classList.remove("hidden");
+
+            for (const seg of segments) {
+                if (runId !== currentSpeechRunId || !voiceEnabled) break;
+                await speakSingleUtterance(seg, runId);
+            }
+
+            if (runId === currentSpeechRunId) {
+                document.getElementById("voiceEqualizer")?.classList.remove("speaking");
+                document.getElementById("stopAudioBtn")?.classList.add("hidden");
+            }
+        }
+
+        /* =====================================================================
+           3. REAL GEMINI REST API CLIENT (Ultra-Fast Flash + Zero Thinking Lag)
+           ===================================================================== */
+        function extractReadableApiError(rawBody, status) {
+            try {
+                const parsed = JSON.parse(rawBody);
+                const apiMsg = parsed?.error?.message;
+                if (apiMsg) return `تعذر الاتصال بـ Gemini (${status}): ${apiMsg}`;
+            } catch (_) {}
+            return `تعذر الاتصال بخدمة Gemini (رمز الحالة: ${status}). تحقق من صلاحية مفتاح API أو الاتصال بالإنترنت.`;
+        }
+
+        async function callGemini({ parts, systemInstruction, jsonSchema = null }) {
+            const key = getActiveApiKey();
+            if (!key) {
+                throw new Error("مفتاح Gemini API غير متوفر. افتح الإعدادات لإضافة المفتاح.");
+            }
+
+            let lastError = null;
+
+            for (let mIdx = 0; mIdx < GEMINI_MODELS_CHAIN.length; mIdx++) {
+                const modelName = GEMINI_MODELS_CHAIN[mIdx];
+                const supportsThinkingConfig = modelName.includes("2.5") || modelName.includes("3.");
+
+                const payload = {
+                    contents: [{ role: "user", parts }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] },
+                    generationConfig: {
+                        temperature: 0.3
+                    }
+                };
+                if (supportsThinkingConfig) {
+                    payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                }
+                if (jsonSchema) {
+                    payload.generationConfig.responseMimeType = "application/json";
+                    payload.generationConfig.responseSchema = jsonSchema;
+                }
+
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(key)}`;
+
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload)
+                        });
+
+                        const bodyText = await res.text();
+                        if (!res.ok) {
+                            // If model is 404 / deprecated / unsupported, immediately try next model in chain
+                            if (res.status === 404 || res.status === 400) {
+                                lastError = new Error(extractReadableApiError(bodyText, res.status));
+                                break;
+                            }
+                            const isRetryable = res.status === 429 || res.status >= 500;
+                            lastError = new Error(extractReadableApiError(bodyText, res.status));
+                            if (isRetryable && attempt < 1) {
+                                await new Promise(r => setTimeout(r, 550));
+                                continue;
+                            }
+                            throw lastError;
+                        }
+
+                        let data;
+                        try {
+                            data = JSON.parse(bodyText);
+                        } catch (_) {
+                            throw new Error("وصل رد غير متوقع من خدمة Gemini ولم يمكن قراءته.");
+                        }
+
+                        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!rawText || !String(rawText).trim()) {
+                            throw new Error("لم يُرجِع Gemini نصًا واضحًا لهذا الطلب. جرّب صياغة السؤال بشكل أوضح.");
+                        }
+
+                        if (jsonSchema) {
+                            const cleanedJson = String(rawText)
+                                .replace(/^```json\s*/i, "")
+                                .replace(/^```\s*/i, "")
+                                .replace(/```$/i, "")
+                                .trim();
+                            try {
+                                return JSON.parse(cleanedJson);
+                            } catch (_) {
+                                throw new Error("تعذر تنسيق استجابة السبورة القادمة من Gemini. حاول مرة أخرى.");
+                            }
+                        }
+
+                        return String(rawText).trim();
+                    } catch (err) {
+                        lastError = err instanceof Error ? err : new Error("حدث خطأ أثناء التواصل مع Gemini.");
+                        if (err instanceof TypeError && attempt < 1) {
+                            await new Promise(r => setTimeout(r, 550));
+                            continue;
+                        }
+                        if (lastError.message.includes("(404)") || lastError.message.includes("no longer available")) {
+                            break;
+                        }
+                        throw lastError;
+                    }
+                }
+            }
+
+            throw lastError || new Error("تعذر إتمام الطلب مع Gemini.");
+        }
+
+        /* =====================================================================
+           6. SECTION 3: AUTHENTIC FULL SCHOOL EXAM SHEET CANVAS (High-Res PNG)
+           ===================================================================== */
+        const examCanvas = document.getElementById("examSheetCanvas");
+        const examCtx = examCanvas ? examCanvas.getContext("2d") : null;
+
+        function resizeExamCanvas() {
+            if (!examCanvas || !examCtx) return;
+            renderExamSheetCanvas();
+        }
+
+        function sanitizeCleanLine(raw) {
+            if (!raw) return "";
+            return String(raw)
+                .replace(/[\uFFFD\u0000-\u0008\u000B-\u001F\u007F]/g, "")
+                .replace(/[*#_`~]/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function wrapCanvasLine(c, text, maxWidth) {
+            const words = text.split(" ");
+            const lines = [];
+            let current = "";
+            for (const word of words) {
+                const candidate = current ? `${current} ${word}` : word;
+                if (c.measureText(candidate).width <= maxWidth) {
+                    current = candidate;
+                } else {
+                    if (current) lines.push(current);
+                    current = word;
+                }
+            }
+            if (current) lines.push(current);
+            return lines;
+        }
+
+        function drawSchoolCrestIcon(c, cx, cy, radius) {
+            c.save();
+            c.translate(cx, cy);
+
+            // Outer Navy & Gold School Emblem Ring
+            c.beginPath();
+            c.arc(0, 0, radius, 0, Math.PI * 2);
+            c.fillStyle = "#1E293B";
+            c.fill();
+            c.lineWidth = 2.5;
+            c.strokeStyle = "#D97706";
+            c.stroke();
+
+            // Inner Open Book + Torch/Star Symbol
+            c.fillStyle = "#FAF8F5";
+            c.beginPath();
+            c.moveTo(-radius * 0.48, -radius * 0.12);
+            c.quadraticCurveTo(-radius * 0.22, -radius * 0.26, 0, -radius * 0.1);
+            c.quadraticCurveTo(radius * 0.22, -radius * 0.26, radius * 0.48, -radius * 0.12);
+            c.lineTo(radius * 0.48, radius * 0.28);
+            c.quadraticCurveTo(radius * 0.22, radius * 0.14, 0, radius * 0.3);
+            c.quadraticCurveTo(-radius * 0.22, radius * 0.14, -radius * 0.48, radius * 0.28);
+            c.closePath();
+            c.fill();
+
+            // Center Spine
+            c.strokeStyle = "#D97706";
+            c.lineWidth = 1.8;
+            c.beginPath();
+            c.moveTo(0, -radius * 0.1);
+            c.lineTo(0, radius * 0.3);
+            c.stroke();
+
+            // Crown / Academic Cap Accent Above Book
+            c.fillStyle = "#F59E0B";
+            c.beginPath();
+            c.moveTo(0, -radius * 0.54);
+            c.lineTo(radius * 0.32, -radius * 0.38);
+            c.lineTo(0, -radius * 0.24);
+            c.lineTo(-radius * 0.32, -radius * 0.38);
+            c.closePath();
+            c.fill();
+
+            c.restore();
+        }
+
+        function getActiveExamSections() {
+            if (structuredExamPaper && Array.isArray(structuredExamPaper.sections) && structuredExamPaper.sections.length > 0) {
+                return structuredExamPaper.sections;
+            }
+            return [
+                {
+                    sectionHeader: "السؤال الأول: اختر الإجابة الصحيحة مما بين القوسين",
+                    marks: "١٠ درجات",
+                    items: [
+                        "١) المفهوم العلمي الأساسي الذي يربط بين دروس الوحدة المستهدفة هو ..........  ( أ - التفاعل المتبادل   /   ب - الثبات المطلق   /   ج - العشوائية )",
+                        "٢) عند تطبيق القانون في الظروف القياسية فإن الناتج النهائي يعتمد على ..........  ( أ - الكتلة فقط   /   ب - المعطيات الأساسية   /   ج - الزمن فقط )"
+                    ]
+                },
+                {
+                    sectionHeader: "السؤال الثاني: أكمل العبارات الآتية بما يناسبها علمياً",
+                    marks: "١٠ درجات",
+                    items: [
+                        "١) تنقسم المكونات الرئيسية للدرس إلى ............................ و ............................ .",
+                        "٢) يُستخدم مبدأ التحليل المقارن للوصول إلى ............................ بدقة عالية."
+                    ]
+                },
+                {
+                    sectionHeader: "السؤال الثالث: أجب عن الأسئلة المقالية والتطبيقية التالية",
+                    marks: "١٠ درجات",
+                    items: [
+                        "١) علّل لما يأتي: ضرورة التحقق من خطوات الحل ووحدات القياس قبل كتابة النتيجة النهائية.",
+                        "٢) مسألة تطبيقية: اكتب القانون المستخدم ثم احسب القيمة المطلوبة موضحاً خطوات الحل."
+                    ]
+                }
+            ];
+        }
+
+        function renderExamSheetCanvas() {
+            if (!examCtx || !examCanvas) return;
+
+            const paperW = 860;
+            const sections = getActiveExamSections();
+
+            // First pass: calculate exact dynamic height so the full exam sheet fits without clipping
+            const measureCanvas = document.createElement("canvas");
+            const mCtx = measureCanvas.getContext("2d");
+            let calcY = 236;
+            const innerContentW = paperW - 110;
+
+            sections.forEach((sec) => {
+                calcY += 46; // Section header bar
+                (sec.items || []).forEach((itemText) => {
+                    mCtx.font = "600 15.5px 'Cairo', 'Inter', sans-serif";
+                    const lines = wrapCanvasLine(mCtx, sanitizeCleanLine(itemText), innerContentW - 24);
+                    calcY += Math.max(30, lines.length * 25 + 10);
+                });
+                calcY += 16;
+            });
+
+            const paperH = Math.max(980, calcY + 95);
+            const dpr = Math.min(2, window.devicePixelRatio || 1.5);
+            examCanvas.width = paperW * dpr;
+            examCanvas.height = paperH * dpr;
+            examCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Crisp White Exam Paper Background
+            examCtx.fillStyle = "#FFFFFF";
+            examCtx.fillRect(0, 0, paperW, paperH);
+
+            // Subtle Official Watermark Emblem in Center
+            examCtx.save();
+            examCtx.globalAlpha = 0.045;
+            drawSchoolCrestIcon(examCtx, paperW / 2, paperH / 2 + 40, 175);
+            examCtx.restore();
+
+            // Double Official Exam Border Frame
+            examCtx.strokeStyle = "#1E293B";
+            examCtx.lineWidth = 3;
+            drawRoundRect(examCtx, 22, 22, paperW - 44, paperH - 44, 14);
+            examCtx.stroke();
+
+            examCtx.strokeStyle = "#D97706";
+            examCtx.lineWidth = 1.2;
+            drawRoundRect(examCtx, 30, 30, paperW - 60, paperH - 60, 10);
+            examCtx.stroke();
+
+            // Top Official School Header Box
+            const schoolName = sanitizeCleanLine(structuredExamPaper?.schoolHeader || document.getElementById("examSchoolName")?.value) || "إدارة التعليم • مدرسة النهضة الرسمية";
+            const examTitle = sanitizeCleanLine(structuredExamPaper?.examTitle || document.getElementById("targetExamTitle")?.value) || "امتحان شهر نوفمبر - نموذج متوقع";
+            const subjectGrade = sanitizeCleanLine(structuredExamPaper?.subjectGrade || document.getElementById("examSubjectGrade")?.value) || "المادة: العلوم • الصف الدراسي";
+            const durationText = sanitizeCleanLine(structuredExamPaper?.duration || document.getElementById("examDurationInput")?.value) || "ساعة ونصف";
+            const totalMarksText = sanitizeCleanLine(structuredExamPaper?.totalMarks || document.getElementById("examTotalMarksInput")?.value) || "٣٠ درجة";
+
+            // School Crest on Right + Left Symmetry Badge
+            drawSchoolCrestIcon(examCtx, paperW - 86, 86, 36);
+            drawSchoolCrestIcon(examCtx, 86, 86, 36);
+
+            // Header Text Stack
+            examCtx.fillStyle = "#1E293B";
+            examCtx.font = "800 15px 'Cairo', 'Inter', sans-serif";
+            examCtx.textAlign = "center";
+            examCtx.textBaseline = "middle";
+            examCtx.fillText(schoolName, paperW / 2, 58);
+
+            examCtx.fillStyle = "#0F172A";
+            examCtx.font = "900 21px 'Cairo', 'Inter', sans-serif";
+            examCtx.fillText(examTitle, paperW / 2, 90);
+
+            examCtx.fillStyle = "#B45309";
+            examCtx.font = "800 14.5px 'Cairo', 'Inter', sans-serif";
+            examCtx.fillText(subjectGrade, paperW / 2, 120);
+
+            // Divider Line Below Header
+            examCtx.strokeStyle = "#1E293B";
+            examCtx.lineWidth = 2;
+            examCtx.beginPath();
+            examCtx.moveTo(44, 142);
+            examCtx.lineTo(paperW - 44, 142);
+            examCtx.stroke();
+
+            // Student Metadata Grid Box (Name, Seat No, Time, Total Marks)
+            examCtx.fillStyle = "#F8FAFC";
+            drawRoundRect(examCtx, 44, 152, paperW - 88, 66, 8);
+            examCtx.fill();
+            examCtx.strokeStyle = "#CBD5E1";
+            examCtx.lineWidth = 1.4;
+            examCtx.stroke();
+
+            // Vertical Split in Metadata Box
+            examCtx.beginPath();
+            examCtx.moveTo(paperW * 0.42, 152);
+            examCtx.lineTo(paperW * 0.42, 218);
+            examCtx.moveTo(44, 185);
+            examCtx.lineTo(paperW - 44, 185);
+            examCtx.stroke();
+
+            examCtx.fillStyle = "#1E293B";
+            examCtx.font = "700 13.5px 'Cairo', 'Inter', sans-serif";
+            examCtx.textAlign = "right";
+            examCtx.fillText("اسم الطالب: .........................................................", paperW - 58, 169);
+            examCtx.fillText("الفصل / رقم الجلوس: ............................................", paperW - 58, 202);
+
+            examCtx.fillText(`الزمن: ${durationText}`, paperW * 0.42 - 16, 169);
+            examCtx.fillText(`الدرجة الكلية: ${totalMarksText}`, paperW * 0.42 - 16, 202);
+
+            // Render Exam Sections & Numbered Questions
+            let cursorY = 236;
+
+            sections.forEach((sec, sIdx) => {
+                const secHeader = sanitizeCleanLine(sec.sectionHeader || `السؤال ${sIdx + 1}`);
+                const secMarks = sanitizeCleanLine(sec.marks || "");
+
+                // Section Title Bar
+                examCtx.fillStyle = "#1E293B";
+                drawRoundRect(examCtx, 44, cursorY, paperW - 88, 36, 8);
+                examCtx.fill();
+
+                examCtx.fillStyle = "#FFFFFF";
+                examCtx.font = "800 15px 'Cairo', 'Inter', sans-serif";
+                examCtx.textAlign = "right";
+                examCtx.textBaseline = "middle";
+                examCtx.fillText(secHeader, paperW - 60, cursorY + 18);
+
+                if (secMarks) {
+                    examCtx.fillStyle = "#FDE68A";
+                    examCtx.font = "800 13px 'Cairo', 'Inter', sans-serif";
+                    examCtx.textAlign = "left";
+                    examCtx.fillText(`[ ${secMarks} ]`, 60, cursorY + 18);
+                }
+
+                cursorY += 46;
+
+                (sec.items || []).forEach((itemText) => {
+                    const cleanQ = sanitizeCleanLine(itemText);
+                    examCtx.font = "600 15.5px 'Cairo', 'Inter', sans-serif";
+                    const lines = wrapCanvasLine(examCtx, cleanQ, innerContentW - 24);
+                    const rowH = Math.max(30, lines.length * 25 + 10);
+
+                    examCtx.fillStyle = "#0F172A";
+                    examCtx.textAlign = "right";
+                    examCtx.textBaseline = "top";
+
+                    lines.forEach((line, lIdx) => {
+                        examCtx.fillText(line, paperW - 62, cursorY + 4 + lIdx * 25);
+                    });
+
+                    // Light dotted writing guide line under essay/complete questions
+                    if (/أكمل|علل|اذكر|احسب|اشرح|قارن|ما المقصود|complete|explain|calculate|define/i.test(cleanQ)) {
+                        examCtx.strokeStyle = "#CBD5E1";
+                        examCtx.setLineDash([4, 4]);
+                        examCtx.lineWidth = 1;
+                        examCtx.beginPath();
+                        examCtx.moveTo(64, cursorY + rowH - 3);
+                        examCtx.lineTo(paperW - 64, cursorY + rowH - 3);
+                        examCtx.stroke();
+                        examCtx.setLineDash([]);
+                    }
+
+                    cursorY += rowH;
+                });
+
+                cursorY += 14;
+            });
+
+            // Official Footer Stamp
+            examCtx.strokeStyle = "#CBD5E1";
+            examCtx.lineWidth = 1.2;
+            examCtx.beginPath();
+            examCtx.moveTo(44, paperH - 68);
+            examCtx.lineTo(paperW - 44, paperH - 68);
+            examCtx.stroke();
+
+            examCtx.fillStyle = "#475569";
+            examCtx.font = "700 13px 'Cairo', 'Inter', sans-serif";
+            examCtx.textAlign = "center";
+            examCtx.textBaseline = "middle";
+            examCtx.fillText("انتهت الأسئلة مع أطيب التمنيات بالنجاح والتفوق • NoteHub Exam Generator", paperW / 2, paperH - 48);
+        }
+
+        function clearPastExamAttachments() {
+            pastExamAttachments = [];
+            const chip = document.getElementById("pastExamFilesChip");
+            if (chip) chip.classList.add("hidden");
+        }
+
+        async function handlePastExamUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            for (const file of files) {
+                if (file.type.startsWith("image/")) {
+                    const dataUrl = await new Promise((res) => {
+                        const r = new FileReader();
+                        r.onload = (ev) => res(ev.target.result);
+                        r.readAsDataURL(file);
+                    });
+                    pastExamAttachments.push({
+                        name: file.name,
+                        mimeType: file.type,
+                        data: dataUrl.split(",")[1]
+                    });
+                } else if (file.name.toLowerCase().endsWith(".pdf")) {
+                    const buf = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                    let txt = "";
+                    for (let i = 1; i <= Math.min(pdf.numPages, 15); i++) {
+                        const page = await pdf.getPage(i);
+                        const c = await page.getTextContent();
+                        txt += c.items.map(it => it.str).join(" ") + "\n";
+                    }
+                    if (txt.trim().length > 40) {
+                        document.getElementById("pastExamQuestionsText").value += "\n" + sanitizeCleanLine(txt);
+                    } else {
+                        // Scanned PDF exam paper -> render first 3 pages as images so Gemini clones exact style
+                        const imgs = await renderPdfPagesAsImages(pdf, [1, 2, 3].filter(n => n <= pdf.numPages));
+                        imgs.forEach(im => pastExamAttachments.push({ name: `${file.name} p${im.page}`, mimeType: im.mimeType, data: im.data }));
+                    }
+                } else {
+                    const txt = await file.text();
+                    document.getElementById("pastExamQuestionsText").value += "\n" + sanitizeCleanLine(txt);
+                }
+            }
+
+            if (pastExamAttachments.length > 0) {
+                const chip = document.getElementById("pastExamFilesChip");
+                const lbl = document.getElementById("pastExamFilesLabel");
+                if (chip && lbl) {
+                    lbl.textContent = `تم إرفاق ${pastExamAttachments.length} صفحة من الامتحان القديم لمحاكاة نفس الشكل والنمط`;
+                    chip.classList.remove("hidden");
+                }
+            }
+            e.target.value = "";
+            notifyToast("تم إرفاق الامتحان القديم بنجاح", "fa-check");
+        }
+
+        async function runExamPrediction() {
+            const btn = document.getElementById("runPredictionBtn");
+            const output = document.getElementById("examForecastOutput");
+            const pastQs = sanitizeCleanLine(document.getElementById("pastExamQuestionsText").value);
+            const title = sanitizeCleanLine(document.getElementById("targetExamTitle").value) || "امتحان شهر نوفمبر - نموذج متوقع";
+            const schoolName = sanitizeCleanLine(document.getElementById("examSchoolName")?.value) || "إدارة التعليم • مدرسة النهضة الرسمية";
+            const subjectGrade = sanitizeCleanLine(document.getElementById("examSubjectGrade")?.value) || "المادة: العلوم • الصف الدراسي";
+            const duration = sanitizeCleanLine(document.getElementById("examDurationInput")?.value) || "ساعة ونصف";
+            const totalMarks = sanitizeCleanLine(document.getElementById("examTotalMarksInput")?.value) || "٣٠ درجة";
+            const strategy = sanitizeCleanLine(document.getElementById("examSyllabusStrategy").value);
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-amber-400"></i> <span>جاري تحليل الامتحان القديم والكتب وتصميم الورقة...</span>`;
+            output.textContent = "جاري دراسة شكل وتوزيع أسئلة الامتحان القديم والربط مع الكتب المرفوعة...";
+
+            const bookCtx = await buildBookContextForRequest(`${title} ${subjectGrade} ${strategy} ${pastQs}`, 32000);
+            const mode = LANG_MODES[langIdx];
+
+            const systemInstruction = `You are NoteHub's Official School Exam Generator.
+${mode.promptRule}
+Analyze the uploaded old exam (text or images) and the uploaded textbook/sources.
+Match the exact style, structure, question types, and difficulty distribution of the old exam, while generating fresh predicted questions from the target syllabus.
+Return structured JSON containing the full school exam paper sections and a concise model answer key.`;
+
+            const examSchema = {
+                type: "OBJECT",
+                properties: {
+                    schoolHeader: { type: "STRING" },
+                    examTitle: { type: "STRING" },
+                    subjectGrade: { type: "STRING" },
+                    duration: { type: "STRING" },
+                    totalMarks: { type: "STRING" },
+                    sections: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                sectionHeader: { type: "STRING" },
+                                marks: { type: "STRING" },
+                                items: {
+                                    type: "ARRAY",
+                                    items: { type: "STRING" }
+                                }
+                            },
+                            required: ["sectionHeader", "marks", "items"]
+                        }
+                    },
+                    answerKeyAndStrategy: { type: "STRING" }
+                },
+                required: ["examTitle", "sections", "answerKeyAndStrategy"]
+            };
+
+            const prompt = `بيانات ورقة الامتحان المطلوبة:
+- المدرسة/الإدارة: ${schoolName}
+- عنوان الامتحان: ${title}
+- المادة والصف: ${subjectGrade}
+- الزمن: ${duration} | الدرجة الكلية: ${totalMarks}
+- توزيع المنهج: ${strategy || "المنهج المقرر"}
+- نص الامتحان القديم (إن وجد): ${pastQs || "مرفق كصور أو غير محدد"}
+- محتوى الكتب والمصادر المرفوعة: ${bookCtx.text || "اعتمد على المنهج القياسي للمادة"}
+
+أنشئ ورقة امتحان مدرسية كاملة من ٣ إلى ٤ أسئلة رئيسية (اختر، أكمل، صح أم خطأ / علل، مسألة أو سؤال مقالي) بنفس أسلوب الامتحان القديم مع نموذج الإجابة المختصر.`;
+
+            const examParts = [{ text: prompt }];
+            for (const att of pastExamAttachments.slice(0, 3)) {
+                examParts.push({ inlineData: { mimeType: att.mimeType, data: att.data } });
+            }
+            if (bookCtx.images?.length) {
+                for (const img of bookCtx.images.slice(0, 2)) {
+                    examParts.push({ inlineData: { mimeType: img.mimeType, data: img.data } });
+                }
+            }
+
+            try {
+                const generated = await callGemini({ parts: examParts, systemInstruction, jsonSchema: examSchema });
+                structuredExamPaper = {
+                    schoolHeader: generated.schoolHeader || schoolName,
+                    examTitle: generated.examTitle || title,
+                    subjectGrade: generated.subjectGrade || subjectGrade,
+                    duration: generated.duration || duration,
+                    totalMarks: generated.totalMarks || totalMarks,
+                    sections: generated.sections || []
+                };
+
+                const cleanAnswerKey = sanitizeCleanLine(generated.answerKeyAndStrategy || "")
+                    .replace(/(\d+[\)\-\.])/g, "\n$1")
+                    .trim();
+                lastExamForecastText = generated.answerKeyAndStrategy || "";
+                output.textContent = generated.answerKeyAndStrategy || "تم توليد ورقة الامتحان ونموذج الإجابة بنجاح.";
+
+                renderExamSheetCanvas();
+                notifyToast("تم توليد ورقة الامتحان المدرسية كاملة!", "fa-check");
+            } catch (err) {
+                const errMsg = err?.message || "تعذر إنشاء ورقة الامتحان الآن، جرب مرة أخرى.";
+                output.textContent = errMsg;
+                notifyToast(errMsg, "fa-triangle-exclamation");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> <span>توليد ورقة الامتحان المدرسية كاملة</span>`;
+            }
+        }
+
+        /* =====================================================================
+           4. INTERACTIVE HTML5 WHITEBOARD CANVAS & STROKE ANIMATION ENGINE
+           ===================================================================== */
+        const canvas = document.getElementById("boardCanvas");
+        const ctx = canvas ? canvas.getContext("2d") : null;
+
+        let viewScale = 1;
+        let viewOffsetX = 0;
+        let viewOffsetY = 0;
+        let isDraggingBoard = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let stylusPos = null;
+
+        function resizeCanvasToContainer() {
+            if (!canvas || !ctx || !canvas.parentElement) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width * dpr);
+            canvas.height = Math.max(1, rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            redrawBoardScene();
+        }
+
+        function resetBoardView() {
+            viewScale = 1;
+            viewOffsetX = 0;
+            viewOffsetY = 0;
+            redrawBoardScene();
+        }
+
+        function drawRoundRect(c, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            c.beginPath();
+            c.moveTo(x + radius, y);
+            c.arcTo(x + w, y, x + w, y + h, radius);
+            c.arcTo(x + w, y + h, x, y + h, radius);
+            c.arcTo(x, y + h, x, y, radius);
+            c.arcTo(x, y, x + w, y, radius);
+            c.closePath();
+        }
+
+        function drawDottedBackground(w, h) {
+            const dark = isDarkEffective();
+            const isChalk = appearanceState.wallpaperPreset === "chalk";
+
+            if (isChalk) {
+                ctx.fillStyle = "#163026";
+            } else {
+                ctx.fillStyle = dark ? "#141312" : "#FCFBF9";
+            }
+            ctx.fillRect(0, 0, w, h);
+
+            // Custom Wallpaper Image if selected
+            if (loadedWallpaperImgObj && loadedWallpaperImgObj.complete && loadedWallpaperImgObj.naturalWidth > 0) {
+                ctx.save();
+                ctx.globalAlpha = dark ? 0.28 : 0.35;
+                const scale = Math.max(w / loadedWallpaperImgObj.naturalWidth, h / loadedWallpaperImgObj.naturalHeight);
+                const imgW = loadedWallpaperImgObj.naturalWidth * scale;
+                const imgH = loadedWallpaperImgObj.naturalHeight * scale;
+                ctx.drawImage(loadedWallpaperImgObj, (w - imgW) / 2, (h - imgH) / 2, imgW, imgH);
+                ctx.restore();
+                return;
+            }
+
+            const spacing = 26 * viewScale;
+            if (spacing < 8) return;
+            const startX = ((viewOffsetX % spacing) + spacing) % spacing;
+            const startY = ((viewOffsetY % spacing) + spacing) % spacing;
+
+            if (appearanceState.wallpaperPreset === "grid") {
+                ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.06)" : "rgba(168, 162, 158, 0.22)";
+                ctx.lineWidth = 1;
+                for (let x = startX; x < w; x += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, h);
+                    ctx.stroke();
+                }
+                for (let y = startY; y < h; y += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+            } else if (appearanceState.wallpaperPreset === "lined") {
+                ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.08)" : "rgba(59, 130, 246, 0.16)";
+                ctx.lineWidth = 1;
+                for (let y = startY; y < h; y += spacing * 1.3) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = isChalk
+                    ? "rgba(255, 255, 255, 0.16)"
+                    : (dark ? "rgba(255, 255, 255, 0.12)" : "rgba(168, 162, 158, 0.34)");
+                for (let x = startX; x < w; x += spacing) {
+                    for (let y = startY; y < h; y += spacing) {
+                        ctx.beginPath();
+                        ctx.arc(x, y, 1.25, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+        }
+
+        function getColorPalette(colorName) {
+            const dark = isDarkEffective() || appearanceState.wallpaperPreset === "chalk";
+            if (dark) {
+                const darkPalettes = {
+                    ink: { stroke: "#F5F5F4", fill: "#24211E", text: "#FAF8F5" },
+                    amber: { stroke: "#F59E0B", fill: "#2D2110", text: "#FDE68A" },
+                    blue: { stroke: "#60A5FA", fill: "#172554", text: "#BFDBFE" },
+                    emerald: { stroke: "#34D399", fill: "#064E3B", text: "#A7F3D0" },
+                    rose: { stroke: "#FB7185", fill: "#4C0519", text: "#FECDD3" }
+                };
+                return darkPalettes[colorName] || darkPalettes.ink;
+            }
+            const palettes = {
+                ink: { stroke: "#151413", fill: "#FFFFFF", text: "#151413" },
+                amber: { stroke: "#D97706", fill: "#FFFBEB", text: "#92400E" },
+                blue: { stroke: "#2563EB", fill: "#EFF6FF", text: "#1E3A8A" },
+                emerald: { stroke: "#059669", fill: "#ECFDF5", text: "#065F46" },
+                rose: { stroke: "#E11D48", fill: "#FFF1F2", text: "#881337" }
+            };
+            return palettes[colorName] || palettes.ink;
+        }
+
+        function drawSingleElement(el, progress) {
+            const pal = getColorPalette(el.color);
+            const fullText = String(el.text || "");
+            const visibleChars = Math.max(1, Math.ceil(fullText.length * progress));
+            const shownText = progress >= 0.99 ? fullText : fullText.slice(0, visibleChars);
+
+            ctx.save();
+
+            if (el.kind === "header") {
+                ctx.font = `900 22px ${boardFontFamily}`;
+                ctx.fillStyle = pal.text;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(shownText, el.x, el.y);
+
+                const lineW = Math.min(340, ctx.measureText(fullText).width + 32) * progress;
+                ctx.strokeStyle = "#D97706";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(el.x - lineW / 2, el.y + 18);
+                ctx.lineTo(el.x + lineW / 2, el.y + 18);
+                ctx.stroke();
+            } else if (el.kind === "box") {
+                ctx.font = `700 15px ${boardFontFamily}`;
+                const lines = wrapCanvasLine(ctx, fullText, 240);
+                const boxW = Math.max(170, Math.min(280, Math.max(...lines.map(l => ctx.measureText(l).width)) + 34));
+                const boxH = Math.max(46, lines.length * 23 + 20);
+
+                ctx.globalAlpha = Math.min(1, progress * 1.4);
+                ctx.fillStyle = pal.fill;
+                drawRoundRect(ctx, el.x - boxW / 2, el.y - boxH / 2, boxW, boxH, 14);
+                ctx.fill();
+
+                ctx.strokeStyle = pal.stroke;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = pal.text;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                const visibleLines = wrapCanvasLine(ctx, shownText, 240);
+                const startY = el.y - ((visibleLines.length - 1) * 22) / 2;
+                visibleLines.forEach((line, i) => {
+                    ctx.fillText(line, el.x, startY + i * 22);
+                });
+            } else if (el.kind === "formula") {
+                ctx.font = `800 18px 'Inter', ${boardFontFamily}`;
+                const boxW = Math.max(180, ctx.measureText(fullText).width + 38);
+                const boxH = 46;
+
+                ctx.fillStyle = "#FFFBEB";
+                drawRoundRect(ctx, el.x - boxW / 2, el.y - boxH / 2, boxW, boxH, 12);
+                ctx.fill();
+
+                ctx.strokeStyle = "#D97706";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#92400E";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(shownText, el.x, el.y);
+            } else if (el.kind === "arrow") {
+                const x1 = el.x;
+                const y1 = el.y;
+                const x2 = el.x2 ?? x1;
+                const y2 = el.y2 ?? (y1 + 52);
+                const curX = x1 + (x2 - x1) * progress;
+                const curY = y1 + (y2 - y1) * progress;
+
+                ctx.strokeStyle = pal.stroke;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(curX, curY);
+                ctx.stroke();
+
+                if (progress > 0.85) {
+                    const angle = Math.atan2(y2 - y1, x2 - x1);
+                    const headLen = 10;
+                    ctx.fillStyle = pal.stroke;
+                    ctx.beginPath();
+                    ctx.moveTo(curX, curY);
+                    ctx.lineTo(curX - headLen * Math.cos(angle - Math.PI / 6), curY - headLen * Math.sin(angle - Math.PI / 6));
+                    ctx.lineTo(curX - headLen * Math.cos(angle + Math.PI / 6), curY - headLen * Math.sin(angle + Math.PI / 6));
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            } else {
+                // Default "note"
+                ctx.font = `700 15.5px ${boardFontFamily}`;
+                ctx.fillStyle = pal.text;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                const lines = wrapCanvasLine(ctx, shownText, 380);
+                lines.forEach((line, i) => {
+                    ctx.fillText(line, el.x, el.y + i * 23);
+                });
+            }
+
+            ctx.restore();
+        }
+
+        function redrawBoardScene() {
+            if (!ctx || !canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width || window.innerWidth;
+            const h = rect.height || window.innerHeight;
+
+            drawDottedBackground(w, h);
+
+            if (!activeLesson || !Array.isArray(activeLesson.steps) || renderedStepsCount <= 0) {
+                return;
+            }
+
+            ctx.save();
+            // Center virtual 800x600 coordinate stage on user's screen
+            const baseScale = Math.min(w / 820, h / 620, 1.15);
+            const totalScale = baseScale * viewScale;
+            const centerX = w / 2 + viewOffsetX;
+            const centerY = h / 2 + viewOffsetY;
+
+            ctx.translate(centerX, centerY);
+            ctx.scale(totalScale, totalScale);
+            ctx.translate(-400, -300);
+
+            const count = Math.min(renderedStepsCount, activeLesson.steps.length);
+            for (let sIdx = 0; sIdx < count; sIdx++) {
+                const step = activeLesson.steps[sIdx];
+                const isCurrentStep = sIdx === count - 1;
+                const progress = isCurrentStep ? activeElementProgress : 1;
+                (step.elements || []).forEach(el => drawSingleElement(el, progress));
+            }
+
+            // Draw glowing amber stylus tip while writing
+            if (stylusPos && activeElementProgress < 1) {
+                ctx.save();
+                ctx.translate(stylusPos.x, stylusPos.y);
+                ctx.fillStyle = "#D97706";
+                ctx.beginPath();
+                ctx.arc(0, 0, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = "#151413";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(2, -2);
+                ctx.lineTo(24, -26);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // Board Panning (Mouse & Touch)
+        if (canvas) {
+            canvas.addEventListener("mousedown", (e) => {
+                isDraggingBoard = true;
+                dragStartX = e.clientX - viewOffsetX;
+                dragStartY = e.clientY - viewOffsetY;
+            });
+            canvas.addEventListener("touchstart", (e) => {
+                if (e.touches.length === 1) {
+                    isDraggingBoard = true;
+                    dragStartX = e.touches[0].clientX - viewOffsetX;
+                    dragStartY = e.touches[0].clientY - viewOffsetY;
+                }
+            }, { passive: true });
+            canvas.addEventListener("touchmove", (e) => {
+                if (!isDraggingBoard || e.touches.length !== 1) return;
+                viewOffsetX = e.touches[0].clientX - dragStartX;
+                viewOffsetY = e.touches[0].clientY - dragStartY;
+                redrawBoardScene();
+            }, { passive: true });
+            canvas.addEventListener("touchend", () => { isDraggingBoard = false; });
+        }
+        window.addEventListener("mousemove", (e) => {
+            if (!isDraggingBoard) return;
+            viewOffsetX = e.clientX - dragStartX;
+            viewOffsetY = e.clientY - dragStartY;
+            redrawBoardScene();
+        });
+        window.addEventListener("mouseup", () => { isDraggingBoard = false; });
+
+        canvas.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) {
+                isDraggingBoard = true;
+                dragStartX = e.touches[0].clientX - viewOffsetX;
+                dragStartY = e.touches[0].clientY - viewOffsetY;
+            }
+        }, { passive: true });
+        canvas.addEventListener("touchmove", (e) => {
+            if (!isDraggingBoard || e.touches.length !== 1) return;
+            viewOffsetX = e.touches[0].clientX - dragStartX;
+            viewOffsetY = e.touches[0].clientY - dragStartY;
+            redrawBoardScene();
+        }, { passive: true });
+        canvas.addEventListener("touchend", () => { isDraggingBoard = false; });
+
+        function handlePhotoFileSelect(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const dataUrl = ev.target.result;
+                attachedPhotoMime = file.type || "image/jpeg";
+                attachedPhotoBase64 = dataUrl.split(",")[1];
+                document.getElementById("attachedPhotoThumb").src = dataUrl;
+                document.getElementById("attachedPhotoChip").classList.remove("hidden");
+                notifyToast("تم إرفاق الصورة", "fa-image");
+            };
+            reader.readAsDataURL(file);
+            e.target.value = "";
+        }
+
+        function clearAttachedPhoto() {
+            attachedPhotoBase64 = null;
+            attachedPhotoMime = null;
+            document.getElementById("attachedPhotoChip").classList.add("hidden");
+        }
+
+        function handleBoardAskSubmit(e) {
+            e.preventDefault();
+            const inp = document.getElementById("boardQueryInput");
+            const q = inp.value.trim();
+            if (!q && !attachedPhotoBase64) return;
+            inp.value = "";
+            runSmartWhiteboardLesson(q || "اشرح هذه الصورة خطوة بخطوة على السبورة");
+        }
+
+        async function runSmartWhiteboardLesson(userPrompt) {
+            const submitBtn = document.getElementById("boardSubmitBtn");
+            const subtitleEl = document.getElementById("liveSubtitleText");
+
+            if (drawAbortToken) drawAbortToken.cancelled = true;
+            stopSpeech();
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-amber-400"></i>`;
+            subtitleEl.textContent = "جاري تحضير الشرح ورسم السبورة...";
+
+            const mode = LANG_MODES[langIdx];
+            const bookCtx = await buildBookContextForRequest(userPrompt, 24000);
+
+            const systemInstruction = `You are NoteHub's Smart Whiteboard Tutor.
+${mode.promptRule}
+Generate a structured visual lesson on an 800x600 virtual whiteboard canvas (x between 140 and 660, y between 70 and 530).
+Create 4 to 6 sequential drawing steps. Each step has a clear spoken narration and 1 to 3 visual elements ("header", "box", "note", "formula", or "arrow").
+Space elements vertically (around 85-105px apart) so nothing overlaps.`;
+
+            const lessonSchema = {
+                type: "OBJECT",
+                properties: {
+                    boardTitle: { type: "STRING" },
+                    steps: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                narration: { type: "STRING" },
+                                elements: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            kind: { type: "STRING" },
+                                            text: { type: "STRING" },
+                                            x: { type: "NUMBER" },
+                                            y: { type: "NUMBER" },
+                                            x2: { type: "NUMBER" },
+                                            y2: { type: "NUMBER" },
+                                            color: { type: "STRING" }
+                                        },
+                                        required: ["kind", "text", "x", "y"]
+                                    }
+                                }
+                            },
+                            required: ["narration", "elements"]
+                        }
+                    }
+                },
+                required: ["boardTitle", "steps"]
+            };
+
+            const parts = [{
+                text: bookCtx.text
+                    ? `محتوى الكتاب/المصدر المرجعي:\n${bookCtx.text}\n\nسؤال الطالب:\n${userPrompt}`
+                    : userPrompt
+            }];
+
+            if (attachedPhotoBase64) {
+                parts.push({ inlineData: { mimeType: attachedPhotoMime || "image/jpeg", data: attachedPhotoBase64 } });
+                clearAttachedPhoto();
+            }
+            if (bookCtx.images?.length) {
+                for (const img of bookCtx.images.slice(0, 2)) {
+                    parts.push({ inlineData: { mimeType: img.mimeType, data: img.data } });
+                }
+            }
+
+            try {
+                const lesson = await callGemini({ parts, systemInstruction, jsonSchema: lessonSchema });
+                activeLesson = lesson;
+                const summaryLines = (lesson.steps || []).map(s => s.narration).filter(Boolean).join("\n• ");
+                saveMessageToHistory(userPrompt, `📌 ${lesson.boardTitle || "شرح السبورة"}\n• ${summaryLines}`, "السبورة الذكية");
+                await animateLessonOnCanvas(lesson);
+                saveBoardToHistory(lesson);
+            } catch (err) {
+                const errMsg = err?.message || "حدث خطأ أثناء الشرح، حاول مرة أخرى.";
+                subtitleEl.textContent = errMsg;
+                notifyToast(errMsg, "fa-triangle-exclamation");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>اشرح</span><i class="fa-solid fa-arrow-up text-xs text-amber-400"></i>`;
+            }
+        }
+
+        function animateStepStroke(step, token, durationMs = 520) {
+            return new Promise((resolve) => {
+                if (skipAnimationRequested || token.cancelled) {
+                    activeElementProgress = 1;
+                    redrawBoardScene();
+                    return resolve();
+                }
+                const startTime = performance.now();
+                const elements = step.elements || [];
+                const primaryEl = elements[elements.length - 1] || elements[0];
+
+                function tick(now) {
+                    if (token.cancelled || skipAnimationRequested) {
+                        activeElementProgress = 1;
+                        redrawBoardScene();
+                        resolve();
+                        return;
+                    }
+                    const elapsed = now - startTime;
+                    const t = Math.min(1, elapsed / durationMs);
+                    // Snappy ease-out cubic for brisk handwriting speed
+                    activeElementProgress = 1 - Math.pow(1 - t, 3);
+
+                    if (primaryEl) {
+                        if (primaryEl.kind === "arrow") {
+                            const x1 = primaryEl.x;
+                            const y1 = primaryEl.y;
+                            const x2 = primaryEl.x2 ?? x1;
+                            const y2 = primaryEl.y2 ?? (y1 + 55);
+                            stylusPos = {
+                                x: x1 + (x2 - x1) * activeElementProgress,
+                                y: y1 + (y2 - y1) * activeElementProgress
+                            };
+                        } else {
+                            const span = Math.min(260, (primaryEl.text?.length || 12) * 9);
+                            stylusPos = {
+                                x: primaryEl.x - span / 2 + span * activeElementProgress,
+                                y: primaryEl.y + Math.sin(activeElementProgress * Math.PI * 6) * 2.5
+                            };
+                        }
+                    }
+
+                    redrawBoardScene();
+                    if (t < 1) {
+                        requestAnimationFrame(tick);
+                    } else {
+                        activeElementProgress = 1;
+                        resolve();
+                    }
+                }
+                requestAnimationFrame(tick);
+            });
+        }
+
+        async function animateLessonOnCanvas(lesson) {
+            if (!lesson?.steps) return;
+            if (drawAbortToken) drawAbortToken.cancelled = true;
+            const token = { cancelled: false };
+            drawAbortToken = token;
+            skipAnimationRequested = false;
+
+            const skipBtn = document.getElementById("skipDrawBtn");
+            if (skipBtn) {
+                skipBtn.classList.remove("hidden");
+                skipBtn.classList.add("flex");
+            }
+
+            renderedStepsCount = 0;
+            activeElementProgress = 1;
+            resetBoardView();
+            document.getElementById("boardEmptyOverlay").classList.add("hidden");
+
+            // Start continuous smooth voice narration across the whole lesson without abrupt mid-lesson cuts
+            const fullSmoothNarration = lesson.steps
+                .map(s => (s.narration || "").trim())
+                .filter(Boolean)
+                .join(" . ");
+            const voicePromise = speakNarratedLine(fullSmoothNarration, true);
+
+            for (let i = 0; i < lesson.steps.length; i++) {
+                if (token.cancelled) return;
+                const step = lesson.steps[i];
+                renderedStepsCount = i + 1;
+                activeElementProgress = skipAnimationRequested ? 1 : 0.05;
+
+                playMarkerTick();
+                document.getElementById("liveSubtitleText").textContent = step.narration || "";
+
+                const charCount = (step.elements || []).reduce((acc, el) => acc + (el.text?.length || 12), 0);
+                const strokeDuration = skipAnimationRequested ? 10 : Math.min(850, Math.max(380, charCount * 14));
+
+                await animateStepStroke(step, token, strokeDuration);
+                if (!skipAnimationRequested) {
+                    await new Promise(r => setTimeout(r, 90));
+                }
+            }
+
+            stylusPos = null;
+            activeElementProgress = 1;
+            redrawBoardScene();
+            if (skipBtn) {
+                skipBtn.classList.add("hidden");
+                skipBtn.classList.remove("flex");
+            }
+            await voicePromise;
+        }
+
+        function undoLastStep() {
+            if (!activeLesson || renderedStepsCount <= 0) return;
+            stopSpeech();
+            renderedStepsCount = Math.max(0, renderedStepsCount - 1);
+            stylusPos = null;
+            redrawBoardScene();
+            if (renderedStepsCount === 0) {
+                document.getElementById("boardEmptyOverlay").classList.remove("hidden");
+            }
+        }
+
+        function replayBoardLesson() {
+            if (!activeLesson) return notifyToast("لا يوجد درس معروض");
+            stopSpeech();
+            animateLessonOnCanvas(activeLesson);
+        }
+
+        function clearCanvasBoard() {
+            if (drawAbortToken) drawAbortToken.cancelled = true;
+            stopSpeech();
+            activeLesson = null;
+            renderedStepsCount = 0;
+            stylusPos = null;
+            redrawBoardScene();
+            document.getElementById("boardEmptyOverlay").classList.remove("hidden");
+            document.getElementById("liveSubtitleText").textContent = "اسألني أي سؤال أو ارفع صورة مسألة وهشرحها وأرسمها قدامك...";
+        }
+
+        function saveBoardToHistory(lesson) {
+            if (!lesson?.boardTitle) return;
+            let thumb = "";
+            try { thumb = canvas ? canvas.toDataURL("image/png") : ""; } catch (_) {}
+            const dateStr = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+            const entry = { id: Date.now(), title: lesson.boardTitle, date: dateStr, previewImg: thumb, lesson };
+            savedBoards.unshift(entry);
+            if (savedBoards.length > 25) savedBoards.pop();
+            dbPutItem("boards", entry);
+            renderSavedBoardsList();
+        }
+
+        function manualSaveCurrentBoard() {
+            if (!activeLesson) return notifyToast("لا توجد سبورة مرسومة حالياً لحفظها");
+            saveBoardToHistory(activeLesson);
+            notifyToast("تمت أرشفة السبورة في المحفوظات", "fa-bookmark");
+        }
+
+        function renderSavedBoardsList() {
+            document.getElementById("savedBoardsCount").textContent = savedBoards.length;
+            const dot = document.getElementById("headerSavedDot");
+            if (dot) dot.classList.toggle("hidden", savedBoards.length === 0 && savedMessages.length === 0);
+
+            const list = document.getElementById("savedBoardsList");
+            if (savedBoards.length === 0) {
+                list.innerHTML = `<p class="text-[11px] text-stone-400 px-2 py-3 bg-stone-50 rounded-xl text-center">أي سبورة ترسمها تتحفظ هنا تلقائياً وتقدر تفتحها في أي وقت</p>`;
+                return;
+            }
+            list.innerHTML = savedBoards.map((b, idx) => `
+                <div class="bg-white border border-stone-200/80 hover:border-amber-400 rounded-2xl p-2 flex items-center gap-2.5 transition">
+                    ${b.previewImg ? `<img src="${b.previewImg}" onclick="loadSavedBoard(${idx}); toggleSidebar(false);" class="cursor-pointer w-14 h-10 rounded-lg object-cover border border-stone-200 shrink-0">` : ""}
+                    <button onclick="loadSavedBoard(${idx}); toggleSidebar(false);" class="flex-1 text-right min-w-0">
+                        <p class="text-xs font-extrabold text-[#151413] truncate">${b.title}</p>
+                        <p class="text-[10px] text-stone-500">${b.date || "محفوظة"} • اضغط للعرض</p>
+                    </button>
+                    <button onclick="deleteSavedBoard(${b.id})" title="حذف" class="w-7 h-7 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function deleteSavedBoard(id) {
+            savedBoards = savedBoards.filter(b => b.id !== id);
+            dbDeleteItem("boards", id);
+            renderSavedBoardsList();
+        }
+
+        function loadSavedBoard(idx) {
+            const item = savedBoards[idx];
+            if (!item) return;
+            switchWorkspace("whiteboard");
+            activeLesson = item.lesson;
+            renderedStepsCount = item.lesson?.steps?.length || 0;
+            activeElementProgress = 1;
+            document.getElementById("boardEmptyOverlay").classList.add("hidden");
+            redrawBoardScene();
+            notifyToast(`تم فتح: ${item.title}`, "fa-chalkboard-user");
+        }
+
+        function clearSavedBoards() {
+            savedBoards = [];
+            dbClearStore("boards");
+            renderSavedBoardsList();
+        }
+
+        function saveMessageToHistory(question, answer, sourceTitle = "نوت هاب") {
+            const dateStr = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+            const item = { id: Date.now() + Math.floor(Math.random() * 999), question, answer, sourceTitle, date: dateStr };
+            savedMessages.unshift(item);
+            if (savedMessages.length > 40) savedMessages.pop();
+            dbPutItem("messages", item);
+            renderSavedMessagesList();
+        }
+
+        function renderSavedMessagesList() {
+            const countEl = document.getElementById("savedMessagesCount");
+            if (countEl) countEl.textContent = savedMessages.length;
+            const dot = document.getElementById("headerSavedDot");
+            if (dot) dot.classList.toggle("hidden", savedBoards.length === 0 && savedMessages.length === 0);
+
+            const list = document.getElementById("savedMessagesList");
+            if (!list) return;
+            if (savedMessages.length === 0) {
+                list.innerHTML = `<p class="text-[11px] text-stone-400 px-2 py-3 bg-stone-50 rounded-xl text-center">أسئلتك وردود الذكاء الاصطناعي تتحفظ هنا تلقائياً</p>`;
+                return;
+            }
+            list.innerHTML = savedMessages.map((m) => {
+                const encodedAns = encodeURIComponent(m.answer || "");
+                return `
+                <div class="bg-white border border-stone-200/80 rounded-2xl p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 truncate">${m.sourceTitle}</span>
+                        <span class="text-[10px] text-stone-400">${m.date || ""}</span>
+                    </div>
+                    <p class="text-xs font-extrabold text-[#151413] line-clamp-1">${m.question}</p>
+                    <p class="text-[11px] text-stone-600 line-clamp-2 whitespace-pre-line">${m.answer}</p>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button onclick="sendSummaryToWhiteboard(decodeURIComponent('${encodedAns}')); toggleSidebar(false);"
+                            class="text-[10px] font-extrabold text-amber-700 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            <span>ارسم على السبورة</span>
+                        </button>
+                        <button onclick="deleteSavedMessage(${m.id})" class="mr-auto text-[10px] text-rose-500 hover:underline">حذف</button>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function deleteSavedMessage(id) {
+            savedMessages = savedMessages.filter(m => m.id !== id);
+            dbDeleteItem("messages", id);
+            renderSavedMessagesList();
+        }
+
+        function clearSavedMessages() {
+            savedMessages = [];
+            dbClearStore("messages");
+            renderSavedMessagesList();
+        }
+
+        /* =====================================================================
+           5. SECTION 2: BOOKS & SOURCES (Permanent IndexedDB + Fast Page Cache)
+           ===================================================================== */
+        async function handleBookUpload(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+
+            const customName = document.getElementById("customSourceNameInput").value.trim();
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const chosenTitle = customName
+                    ? (files.length > 1 ? `${customName} (${i + 1})` : customName)
+                    : file.name.replace(/\.(pdf|txt|md|png|jpg|jpeg|webp)$/i, "");
+
+                if (file.name.toLowerCase().endsWith(".pdf")) {
+                    await indexPdfSource(file, chosenTitle);
+                } else if (file.type.startsWith("image/")) {
+                    const dataUrl = await new Promise((res) => {
+                        const r = new FileReader();
+                        r.onload = (ev) => res(ev.target.result);
+                        r.readAsDataURL(file);
+                    });
+                    await pushBookSource({
+                        title: chosenTitle,
+                        pages: 1,
+                        text: "",
+                        pdfBuffer: null,
+                        pageImages: [{ page: 1, mimeType: file.type, data: dataUrl.split(",")[1] }],
+                        isScanned: true
+                    });
+                    notifyToast(`تم حفظ "${chosenTitle}" بشكل دائم في المتصفح`, "fa-image");
+                } else {
+                    const text = await file.text();
+                    await pushBookSource({
+                        title: chosenTitle,
+                        pages: Math.max(1, Math.ceil(text.length / 1800)),
+                        text,
+                        pdfBuffer: null,
+                        pageImages: [],
+                        isScanned: false
+                    });
+                    notifyToast(`تم حفظ "${chosenTitle}" بشكل دائم في المتصفح`, "fa-book");
+                }
+            }
+
+            document.getElementById("customSourceNameInput").value = "";
+            e.target.value = "";
+        }
+
+        async function renderPdfPagesAsImages(pdfDoc, pageNumbers) {
+            const images = [];
+            const tempCanvas = document.createElement("canvas");
+            const tempCtx = tempCanvas.getContext("2d");
+
+            for (const pageNum of pageNumbers) {
+                if (pageNum < 1 || pageNum > pdfDoc.numPages) continue;
+                try {
+                    const page = await pdfDoc.getPage(pageNum);
+                    // Optimized scale 1.0 & JPEG 0.65 for ultra-fast API upload & high legibility
+                    const viewport = page.getViewport({ scale: 1.0 });
+                    tempCanvas.width = viewport.width;
+                    tempCanvas.height = viewport.height;
+                    await page.render({ canvasContext: tempCtx, viewport }).promise;
+                    const jpegUrl = tempCanvas.toDataURL("image/jpeg", 0.65);
+                    images.push({
+                        page: pageNum,
+                        mimeType: "image/jpeg",
+                        data: jpegUrl.split(",")[1]
+                    });
+                } catch (_) {}
+            }
+            return images;
+        }
+
+        async function indexPdfSource(file, chosenTitle) {
+            const box = document.getElementById("pdfIndexProgress");
+            const status = document.getElementById("pdfIndexStatus");
+            const pctEl = document.getElementById("pdfIndexPercent");
+            const bar = document.getElementById("pdfIndexBar");
+            box.classList.remove("hidden");
+
+            try {
+                const buf = await file.arrayBuffer();
+                // Clone buffer so IndexedDB can persist raw PDF bytes safely after pdf.js reads it
+                const storableBuffer = buf.slice(0);
+                const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                const total = pdf.numPages;
+                const pagesText = [];
+                let totalExtractedChars = 0;
+
+                for (let p = 1; p <= total; p++) {
+                    const page = await pdf.getPage(p);
+                    const content = await page.getTextContent();
+                    const str = content.items.map(it => it.str).join(" ").trim();
+                    totalExtractedChars += str.length;
+                    pagesText.push(`[صفحة ${p}]: ${str}`);
+
+                    if (p % 8 === 0 || p === total) {
+                        const pct = Math.round((p / total) * 100);
+                        status.textContent = `جاري حفظ وفهرسة ${chosenTitle} (${p}/${total})...`;
+                        pctEl.textContent = `${pct}%`;
+                        bar.style.width = `${pct}%`;
+                    }
+                }
+
+                // Detect scanned / image-only PDFs (no embedded text layer)
+                const isScanned = totalExtractedChars < Math.min(80, total * 15);
+                let initialImages = [];
+                if (isScanned) {
+                    status.textContent = `كتاب مصوّر — جاري حفظ الصفحات في ذاكرة التطبيق الدائمة...`;
+                    const samplePages = [1, 2, 3, 4].filter(n => n <= total);
+                    initialImages = await renderPdfPagesAsImages(pdf, samplePages);
+                }
+
+                await pushBookSource({
+                    title: chosenTitle,
+                    pages: total,
+                    text: isScanned ? "" : pagesText.join("\n"),
+                    pdfBuffer: isScanned ? storableBuffer : null,
+                    pageImages: initialImages,
+                    isScanned
+                });
+
+                notifyToast(
+                    isScanned
+                        ? `تم حفظ "${chosenTitle}" (كتاب مصوّر محفوظ دائماً)`
+                        : `تم حفظ "${chosenTitle}" دائماً في المتصفح`,
+                    "fa-book"
+                );
+            } catch (err) {
+                notifyToast("تعذر قراءة ملف PDF", "fa-triangle-exclamation");
+            } finally {
+                setTimeout(() => box.classList.add("hidden"), 450);
+            }
+        }
+
+        async function pushBookSource(bookObj) {
+            const newItem = { id: Date.now() + Math.floor(Math.random() * 1000), ...bookObj };
+            booksLibrary.push(newItem);
+            selectedBookId = String(newItem.id);
+            await dbPutItem("books", newItem);
+            refreshBooksUI();
+        }
+
+        async function renameBookSource(id) {
+            const item = booksLibrary.find(b => b.id === id);
+            if (!item) return;
+            const nextTitle = prompt("اكتب الاسم الجديد للكتاب أو المصدر:", item.title);
+            if (nextTitle && nextTitle.trim()) {
+                item.title = nextTitle.trim();
+                await dbPutItem("books", item);
+                refreshBooksUI();
+                notifyToast("تم تحديث اسم المصدر وحفظه", "fa-check");
+            }
+        }
+
+        async function deleteBookSource(id) {
+            booksLibrary = booksLibrary.filter(b => b.id !== id);
+            await dbDeleteItem("books", id);
+            if (String(selectedBookId) === String(id)) {
+                selectedBookId = booksLibrary[0] ? String(booksLibrary[0].id) : "";
+            }
+            refreshBooksUI();
+        }
+
+        async function clearBooksLibrary() {
+            booksLibrary = [];
+            selectedBookId = "";
+            await dbClearStore("books");
+            refreshBooksUI();
+        }
+
+        function refreshBooksUI() {
+            const n = booksLibrary.length;
+            document.getElementById("booksListCount").textContent = n;
+            document.getElementById("topSourceBadge").textContent = n;
+            document.getElementById("linkedBooksBadge").textContent = `${n} كتب`;
+
+            const mobPill = document.getElementById("mobileSourcePill");
+            mobPill.textContent = n;
+            mobPill.classList.toggle("hidden", n === 0);
+
+            // Sync Book Selectors (Top of Whiteboard Dock & Study Studio)
+            const dockBar = document.getElementById("dockActiveBookBar");
+            const dockSel = document.getElementById("dockBookSelector");
+            const studioSel = document.getElementById("studioBookSelector");
+
+            if (n > 0) {
+                dockBar?.classList.remove("hidden");
+                const optionsHtml = booksLibrary.map(b =>
+                    `<option value="${b.id}" ${String(b.id) === String(selectedBookId) ? "selected" : ""}>${b.title} (${b.pages} ص${b.isScanned ? " • مصوّر" : ""})</option>`
+                ).join("");
+                if (dockSel) {
+                    dockSel.innerHTML = `<option value="">كل الكتب المرفوعة (${n})</option>` + optionsHtml;
+                    dockSel.value = selectedBookId;
+                }
+                if (studioSel) {
+                    studioSel.innerHTML = `<option value="">-- كل الكتب المرفوعة (${n}) --</option>` + optionsHtml;
+                    studioSel.value = selectedBookId;
+                }
+            } else {
+                dockBar?.classList.add("hidden");
+                if (dockSel) dockSel.innerHTML = `<option value="">كل الكتب المرفوعة</option>`;
+                if (studioSel) studioSel.innerHTML = `<option value="">-- اختر الكتاب المراد المذاكرة منه --</option>`;
+            }
+
+            const container = document.getElementById("booksLibraryList");
+            if (n === 0) {
+                container.innerHTML = `<div class="text-center py-6 bg-white/70 rounded-2xl border border-stone-200/60">
+                    <p class="text-xs text-stone-400 font-bold">لم يتم رفع مصادر بعد</p>
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = booksLibrary.map(b => {
+                const isSelected = String(b.id) === String(selectedBookId);
+                return `
+                <div onclick="selectActiveBook('${b.id}')" class="cursor-pointer bg-white border ${isSelected ? "border-amber-500 ring-2 ring-amber-500/15" : "border-stone-200/90"} rounded-2xl p-3 flex items-center justify-between gap-2 transition">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-xl ${isSelected ? "bg-[#151413] text-amber-400" : "bg-amber-50 text-amber-700"} flex items-center justify-center shrink-0">
+                            <i class="fa-solid ${b.isScanned ? "fa-images" : "fa-book"} text-xs"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <p class="text-xs font-extrabold text-[#151413] truncate">${b.title}</p>
+                                ${isSelected ? `<span class="px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-900 text-[9px] font-extrabold shrink-0">مختار</span>` : ""}
+                            </div>
+                            <p class="text-[10px] text-stone-500 font-semibold">${b.pages} صفحة ${b.isScanned ? "• قراءة بصرية بدون نص" : "• نص مفهرس"}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                        <button onclick="renameBookSource(${b.id})" title="تغيير الاسم" class="w-7 h-7 rounded-lg hover:bg-amber-50 text-stone-500 hover:text-amber-700 flex items-center justify-center">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="deleteBookSource(${b.id})" title="حذف" class="w-7 h-7 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 flex items-center justify-center">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join("");
+        }
+
+        function detectRequestedPageNumbers(query, maxPages) {
+            const nums = new Set();
+            const pageMatches = query.matchAll(/(?:صفحة|صفحه|page|p\.?)\s*(\d+)/gi);
+            for (const m of pageMatches) {
+                const p = parseInt(m[1], 10);
+                if (p >= 1 && p <= maxPages) nums.add(p);
+            }
+            const unitLessonMatches = query.matchAll(/(?:lesson|unit|درس|ليسون|يونيت|وحدة)\s*(\d+)/gi);
+            for (const m of unitLessonMatches) {
+                const n = parseInt(m[1], 10);
+                const approxPage = Math.min(maxPages, Math.max(1, n * 3));
+                nums.add(approxPage);
+                if (approxPage + 1 <= maxPages) nums.add(approxPage + 1);
+            }
+            if (nums.size === 0) {
+                for (let i = 1; i <= Math.min(3, maxPages); i++) nums.add(i);
+            }
+            return Array.from(nums).slice(0, 3);
+        }
+
+        async function buildBookContextForRequest(query, maxChars = 28000) {
+            if (!booksLibrary.length) return { text: "", images: [] };
+
+            const targetBooks = selectedBookId
+                ? booksLibrary.filter(b => String(b.id) === String(selectedBookId))
+                : booksLibrary;
+
+            const activeBooks = targetBooks.length > 0 ? targetBooks : booksLibrary;
+            const words = query.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+            let outputText = "";
+            const collectedImages = [];
+
+            for (const book of activeBooks) {
+                if (book.isScanned) {
+                    outputText += `\n=== الكتاب المصوّر: ${book.title} (${book.pages} صفحة) ===\n`;
+                    const targetPages = detectRequestedPageNumbers(query, book.pages);
+                    const cachedMap = new Map((book.pageImages || []).map(img => [img.page, img]));
+                    const missingPages = targetPages.filter(p => !cachedMap.has(p));
+
+                    if (missingPages.length > 0 && book.pdfBuffer && window.pdfjsLib) {
+                        try {
+                            const pdf = await pdfjsLib.getDocument({ data: book.pdfBuffer.slice(0) }).promise;
+                            const newlyRendered = await renderPdfPagesAsImages(pdf, missingPages);
+                            for (const img of newlyRendered) {
+                                cachedMap.set(img.page, img);
+                            }
+                            book.pageImages = Array.from(cachedMap.values()).slice(0, 24);
+                            await dbPutItem("books", book);
+                        } catch (_) {}
+                    }
+
+                    for (const p of targetPages) {
+                        if (cachedMap.has(p)) collectedImages.push(cachedMap.get(p));
+                    }
+                    if (!collectedImages.length && book.pageImages?.length) {
+                        collectedImages.push(...book.pageImages.slice(0, 3));
+                    }
+                    continue;
+                }
+
+                if (book.text.length <= maxChars / activeBooks.length) {
+                    outputText += `\n=== ${book.title} ===\n${book.text}\n`;
+                } else {
+                    const chunkSize = 2200;
+                    const chunks = [];
+                    for (let i = 0; i < book.text.length; i += chunkSize) {
+                        const slice = book.text.slice(i, i + chunkSize);
+                        let score = i === 0 ? 4 : 0;
+                        for (const w of words) {
+                            if (slice.toLowerCase().includes(w)) score += 3;
+                        }
+                        chunks.push({ slice, score, idx: i });
+                    }
+                    chunks.sort((a, b) => b.score - a.score);
+                    const top = chunks.slice(0, 8).sort((a, b) => a.idx - b.idx).map(c => c.slice).join("\n...\n");
+                    outputText += `\n=== ${book.title} (${book.pages} صفحة) ===\n${top}\n`;
+                }
+            }
+
+            return {
+                text: outputText.slice(0, maxChars),
+                images: collectedImages.slice(0, 3)
+            };
+        }
+
+        function explainSelectedBookLessonOnBoard() {
+            const q = document.getElementById("bookChatInput").value.trim() ||
+                "اشرح لي أهم درس أو وحدة في هذا الكتاب بالتفصيل خطوة بخطوة";
+            switchWorkspace("whiteboard");
+            runSmartWhiteboardLesson(q);
+        }
+
+        async function handleBookQuestion(e) {
+            e.preventDefault();
+            const inp = document.getElementById("bookChatInput");
+            const q = inp.value.trim();
+            if (!q) return;
+            inp.value = "";
+
+            const chosenBook = booksLibrary.find(b => String(b.id) === String(selectedBookId));
+            const bookBadge = chosenBook ? `<span class="block text-[10px] text-amber-300 mb-1">الكتاب: ${chosenBook.title}</span>` : "";
+
+            const feed = document.getElementById("bookChatHistory");
+            feed.innerHTML += `<div class="bg-[#151413] text-[#FAF8F5] rounded-2xl rounded-tl-sm p-3 text-xs sm:text-sm font-bold mr-auto max-w-[85%]">${bookBadge}${q}</div>`;
+
+            const lid = `bk-load-${Date.now()}`;
+            feed.innerHTML += `<div id="${lid}" class="bg-white border border-stone-200 rounded-2xl p-3.5 text-xs font-bold text-stone-500 flex items-center gap-2">
+                <i class="fa-solid fa-spinner fa-spin text-amber-600"></i>
+                <span>جاري قراءة الكتاب وتجهيز الشرح...</span>
+            </div>`;
+            feed.scrollTop = feed.scrollHeight;
+
+            const contextData = await buildBookContextForRequest(q);
+            const mode = LANG_MODES[langIdx];
+            const systemInstruction = `You are NoteHub's Book Study Assistant.
+${mode.promptRule}
+Read the provided book text or scanned book page images carefully, locate the requested lesson/unit/part (e.g., Lesson 3, Unit 2, or specific topic), and explain it clearly and thoroughly.`;
+
+            const fullPrompt = contextData.text
+                ? `المصادر:\n${contextData.text}\n\nالمطلوب من الكتاب:\n${q}`
+                : `المطلوب: ${q}`;
+
+            const parts = [{ text: fullPrompt }];
+            if (contextData.images?.length) {
+                for (const img of contextData.images) {
+                    parts.push({ inlineData: { mimeType: img.mimeType, data: img.data } });
+                }
+            }
+
+            try {
+                const reply = await callGemini({ parts, systemInstruction });
+                saveMessageToHistory(q, reply, chosenBook ? chosenBook.title : "مكتبة الكتب");
+                const encoded = encodeURIComponent(reply);
+                document.getElementById(lid).outerHTML = `
+                    <div class="bg-white border border-stone-200/90 rounded-2xl p-4 text-xs sm:text-sm text-stone-800 leading-relaxed space-y-2.5 shadow-xs">
+                        <div class="whitespace-pre-line">${reply}</div>
+                        <div class="pt-2 border-t border-stone-100 flex flex-wrap gap-2">
+                            <button onclick="speakNarratedLine(decodeURIComponent('${encoded}'), true)" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-900 text-[11px] font-extrabold flex items-center gap-1">
+                                <i class="fa-solid fa-volume-high"></i> استماع
+                            </button>
+                            <button onclick="sendSummaryToWhiteboard(decodeURIComponent('${encoded}'))" class="px-3 py-1 rounded-xl bg-[#151413] text-[#FAF8F5] text-[11px] font-extrabold flex items-center gap-1">
+                                <i class="fa-solid fa-chalkboard-user text-amber-400"></i> شرح بالأنيميشن على السبورة
+                            </button>
+                        </div>
+                    </div>`;
+                feed.scrollTop = feed.scrollHeight;
+            } catch (err) {
+                const errMsg = err?.message || "تعذر الحصول على إجابة من Gemini، حاول مرة أخرى.";
+                document.getElementById(lid).innerHTML = `<span class="text-rose-600">${errMsg}</span>`;
+            }
+        }
+
+        function sendSummaryToWhiteboard(text) {
+            switchWorkspace("whiteboard");
+            runSmartWhiteboardLesson(`اشرح وارسم هذا الجزء على السبورة الذكية:\n${text.slice(0, 1200)}`);
+        }
+
+        /* =====================================================================
+           7. CLEAN SAVE MODAL (For Whiteboard or Exam Sheet PNG)
+           ===================================================================== */
+        function openSaveSheetModal(kind) {
+            saveModalTargetKind = kind;
+            const sourceCanvas = kind === "exam" ? examCanvas : canvas;
+            if (!sourceCanvas) return notifyToast("لوحة الرسم غير متوفرة حالياً", "fa-triangle-exclamation");
+            const dataUrl = sourceCanvas.toDataURL("image/png");
+
+            document.getElementById("savePreviewImg").src = dataUrl;
+            document.getElementById("saveModalTitle").textContent =
+                kind === "exam" ? "حفظ صورة ورقة الامتحان" : "حفظ صورة السبورة الذكية";
+            document.getElementById("saveModalSubtitle").textContent =
+                kind === "exam" ? "صورة واضحة لورقة الامتحان المتوقعة" : "صورة كاملة للدرس المرسوم على السبورة";
+            document.getElementById("saveFileNameInput").value =
+                kind === "exam" ? `NoteHub-Exam-${Date.now()}` : `NoteHub-Board-${Date.now()}`;
+
+            document.getElementById("saveSheetModal").classList.remove("hidden");
+        }
+
+        function closeSaveSheetModal() {
+            document.getElementById("saveSheetModal").classList.add("hidden");
+        }
+
+        function confirmDownloadImage() {
+            const rawName = document.getElementById("saveFileNameInput").value.trim() || "NoteHub-Export";
+            const safeName = rawName.replace(/[\\/:*?"<>|]/g, "-").replace(/\.png$/i, "");
+            const sourceCanvas = saveModalTargetKind === "exam" ? examCanvas : canvas;
+            if (!sourceCanvas) return;
+
+            const link = document.createElement("a");
+            link.download = `${safeName}.png`;
+            link.href = sourceCanvas.toDataURL("image/png");
+            link.click();
+
+            closeSaveSheetModal();
+            notifyToast(`تم حفظ ${safeName}.png`, "fa-check");
+        }
+
+        window.addEventListener("resize", () => {
+            resizeCanvasToContainer();
+            resizeExamCanvas();
+        });
+
+        window.onload = async function () {
+            loadAppearancePreferences();
+            resizeCanvasToContainer();
+            renderExamSheetCanvas();
+            await hydratePersistentData();
+        };
+    </script>
+</body>
+</html>
