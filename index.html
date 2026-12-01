@@ -1500,7 +1500,7 @@
                 detail = parsed?.error?.message || "";
             } catch (_) {}
 
-            if (status === 429 || /quota|rate limit|too many requests|high demand/i.test(detail)) {
+            if (status === 429 || /quota|rate limit|too many requests|resource_exhausted/i.test(detail)) {
                 return "تم تجاوز حد الطلبات المؤقت (429) على مفتاح Gemini API. انتظر دقيقة أو راجع حصة المفتاح في Google AI Studio.";
             }
 
@@ -1554,15 +1554,18 @@
 
                         const bodyText = await res.text();
                         if (!res.ok) {
-                            const isRateLimited = res.status === 429 || /quota|rate limit|too many requests/i.test(bodyText);
+                            const isRateLimited = res.status === 429 || /quota|rate limit|too many requests|resource_exhausted/i.test(bodyText);
                             const isServerBusy = res.status === 503 || /overloaded|unavailable/i.test(bodyText);
                             lastError = new Error(extractReadableApiError(bodyText, res.status));
 
                             if (res.status === 404 || res.status === 400) {
                                 break;
                             }
-                            // Stop hammering models on 429 quota/rate limits so the key isn't throttled further
                             if (isRateLimited) {
+                                if (attempt < 1) {
+                                    await new Promise(r => setTimeout(r, 1500));
+                                    continue;
+                                }
                                 throw lastError;
                             }
                             if (isServerBusy || res.status >= 500) {
